@@ -6,7 +6,7 @@
 (function () {
   window.SIPCRM = window.SIPCRM || {};
 
-  var STORAGE_KEY = 'idlc_sip_workspace_state_v4';
+  var STORAGE_KEY = 'idlc_sip_workspace_state_v5';
   var memoryFallback = null;
   var storageAvailable = true;
   var listeners = [];
@@ -675,6 +675,92 @@
     return task;
   }
 
+  function addConversation(payload) {
+    var state = loadState();
+    state.conversations = state.conversations || [];
+    var now = new Date().toISOString();
+    var conv = {
+      id: generateId('CONV'),
+      leadId: payload.leadId,
+      type: payload.type || 'Phone Call',
+      source: payload.source || payload.type || 'Manual Entry',
+      language: payload.language || 'English',
+      timestamp: payload.timestamp || now,
+      duration: payload.duration || '',
+      transcript: (payload.transcript || '').trim(),
+      analysisStatus: 'Unanalyzed',
+      analyses: []
+    };
+    state.conversations.unshift(conv);
+    var lead = state.leads.find(function (l) { return l.id === payload.leadId; });
+    if (lead) {
+      lead.lastContacted = conv.timestamp;
+    }
+    state.activities.unshift({
+      id: generateId('ACT'),
+      leadId: payload.leadId,
+      userId: state.activeUserId || (lead ? lead.assignedTo : 'USR-01'),
+      type: conv.type,
+      summary: 'Recorded ' + conv.type + ' conversation (' + conv.language + ') available in TrustLens Inbox.',
+      outcome: 'Transcript Logged',
+      timestamp: now
+    });
+    addAudit(state, (state.roleProfiles[state.activeRole] || {}).name || 'User', conv.id, 'Added conversation for ' + payload.leadId);
+    saveState(state);
+    return conv;
+  }
+
+  function saveConversationAnalysis(convId, result) {
+    var state = loadState();
+    var conv = (state.conversations || []).find(function (c) { return c.id === convId; });
+    if (!conv) return null;
+
+    var analysisRecord = {
+      id: generateId('ANL'),
+      analyzedAt: new Date().toISOString(),
+      language: result.language || conv.language,
+      findings: JSON.parse(JSON.stringify(result.findings || [])),
+      topicStates: JSON.parse(JSON.stringify(result.topicStates || {}))
+    };
+
+    conv.analyses = conv.analyses || [];
+    conv.analyses.unshift(analysisRecord);
+
+    var hasNeedsReview = analysisRecord.findings.some(function (f) {
+      return f.findingType === 'Misconception detected' || f.findingType === 'Question raised' || f.findingType === 'Knowledge gap';
+    });
+    conv.analysisStatus = hasNeedsReview ? 'Needs Human Review' : 'Analyzed';
+
+    var lead = state.leads.find(function (l) { return l.id === conv.leadId; });
+    if (lead) {
+      if (hasNeedsReview) lead.trustLensAlert = 'Needs Clarification';
+      Object.keys(analysisRecord.topicStates).forEach(function (topicKey) {
+        var nextSt = analysisRecord.topicStates[topicKey];
+        if (nextSt !== 'not_discussed' && lead.understandingMap && lead.understandingMap[topicKey]) {
+          lead.understandingMap[topicKey] = {
+            state: nextSt,
+            updatedAt: todayISO(),
+            note: 'Updated from TrustLens analysis of ' + conv.id
+          };
+        }
+      });
+    }
+
+    var actor = (state.roleProfiles[state.activeRole] || {}).name || 'Sales Advisor';
+    state.activities.unshift({
+      id: generateId('ACT'),
+      leadId: conv.leadId,
+      userId: state.activeUserId || (lead ? lead.assignedTo : 'USR-01'),
+      type: 'TrustLens Analysis',
+      summary: 'Analyzed ' + conv.type + ' (' + conv.id + ') with TrustLens AI — ' + analysisRecord.findings.length + ' finding(s) generated.',
+      outcome: conv.analysisStatus,
+      timestamp: analysisRecord.analyzedAt
+    });
+    addAudit(state, actor, conv.id, 'Ran TrustLens AI analysis on conversation ' + conv.id + ' (' + conv.leadId + ')');
+    saveState(state);
+    return { conv: conv, analysis: analysisRecord };
+  }
+
   function exportCSV(filename, headers, rows) {
     function csvCell(val) {
       var s = val === null || val === undefined ? '' : String(val);
@@ -884,6 +970,8 @@
     advanceLeadMilestone: advanceLeadMilestone,
     reassignLead: reassignLead,
     createTask: createTask,
+    addConversation: addConversation,
+    saveConversationAnalysis: saveConversationAnalysis,
     addActivity: addActivity,
     addAudit: addAudit,
     exportCSV: exportCSV,

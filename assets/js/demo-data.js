@@ -2404,8 +2404,514 @@
       }
     };
 
+    var conversations = [
+      // Rahim Ahmed (LD-1001) — 2 conversations (Latest Phone Call Unanalyzed + Prior WhatsApp Analyzed)
+      {
+        id: 'CONV-1001',
+        leadId: 'LD-1001',
+        type: 'Phone Call',
+        source: 'Outbound Consultation Call',
+        language: 'English',
+        timestamp: isoDaysOffset(0, -2),
+        duration: '04m 18s',
+        transcript: trustLensSamples[0].transcript,
+        analysisStatus: 'Unanalyzed',
+        analyses: []
+      },
+      {
+        id: 'CONV-1002',
+        leadId: 'LD-1001',
+        type: 'WhatsApp',
+        source: 'WhatsApp Investor Support',
+        language: 'Banglish',
+        timestamp: isoDaysOffset(-1, -4),
+        duration: '',
+        transcript:
+          'Sales Rep: Assalamu alaikum Rahim bhai, apnar 5,000 taka monthly SIP form ta peyechi. NID back side er photo ta ektu clear kore pathaben?\n' +
+          'Investor (Rahim): Walaikum assalam vaiya. Ami office e busy achi, kal sokale NID r bank cheque leaf pathiye dibo. Monthly 5,000 taka 5 bochorer jonno thik ache.',
+        analysisStatus: 'Analyzed',
+        analyses: [
+          {
+            id: 'ANL-1001',
+            analyzedAt: isoDaysOffset(-1, -3),
+            language: 'Banglish',
+            findings: [
+              {
+                id: 'FND-PREV-1002',
+                findingType: 'Question raised',
+                topicKey: 'monthly_contributions',
+                title: 'Investor confirmed BDT 5,000 monthly SIP intent and KYC document pending',
+                evidence: 'Monthly 5,000 taka 5 bochorer jonno thik ache.',
+                confidence: 90,
+                explanation: 'Investor confirmed monthly contribution amount and 5-year horizon; NID document re-upload still pending.',
+                kbId: 'KB-08',
+                suggestedAction: 'Follow up tomorrow morning to verify clear NID and cheque leaf upload.',
+                responses: {
+                  simple: 'Thank you for confirming BDT 5,000 per month for 5 years. Whenever you are ready tomorrow morning, send clear photos of both sides of your NID and bank cheque leaf so we can complete KYC.',
+                  whatsapp: 'Thanks Rahim bhai! 5,000 taka monthly for 5 years noted. Kal sokale clear NID ar bank cheque leaf pathalei amra KYC complete kore dibo.',
+                  guide: '1. Confirm BDT 5,000 / 5-year plan.\n2. Guide clear NID scan upload (KB-08).'
+                },
+                reviewStatus: 'Confirmed'
+              }
+            ],
+            topicStates: {
+              how_sip_works: 'verified',
+              return_expectations: 'not_discussed',
+              investment_risk: 'not_discussed',
+              market_fluctuations: 'not_discussed',
+              withdrawal_conditions: 'not_discussed',
+              monthly_contributions: 'verified',
+              fees_and_charges: 'not_discussed',
+              investment_horizon: 'verified'
+            }
+          }
+        ]
+      },
+      // Nusrat Jahan (LD-1002) — 2 conversations (Latest Bengali WhatsApp Analyzed + Prior Phone Call Analyzed)
+      {
+        id: 'CONV-1003',
+        leadId: 'LD-1002',
+        type: 'WhatsApp',
+        source: 'WhatsApp Advisory Desk',
+        language: 'Bengali',
+        timestamp: isoDaysOffset(0, -1),
+        duration: '',
+        transcript: trustLensSamples[1].transcript,
+        analysisStatus: 'Analyzed',
+        analyses: [
+          {
+            id: 'ANL-1002',
+            analyzedAt: isoDaysOffset(0, -1),
+            language: 'Bengali',
+            findings: JSON.parse(JSON.stringify(trustLensSamples[1].findings)).map(function (f, i) {
+              f.reviewStatus = i === 0 ? 'Confirmed' : 'Pending Review';
+              return f;
+            }),
+            topicStates: JSON.parse(JSON.stringify(trustLensSamples[1].topicStates))
+          }
+        ]
+      },
+      {
+        id: 'CONV-1004',
+        leadId: 'LD-1002',
+        type: 'Phone Call',
+        source: 'Onboarding Check-in Call',
+        language: 'Bengali',
+        timestamp: isoDaysOffset(-3, -2),
+        duration: '05m 40s',
+        transcript:
+          'Sales Rep: নমস্কার নুসরাত আপু, আপনার KYC ডকুমেন্ট সফলভাবে যাচাই হয়েছে।\n' +
+          'Investor (Nusrat): ধন্যবাদ! এখন প্রতি মাসে ১০,০০০ টাকা অটো-ডেবিট চালু করতে হলে আমাকে কী করতে হবে?\n' +
+          'Sales Rep: আপনাকে শুধু একটি ব্যাংক ম্যান্ডেট ফর্মে সই করে দিতে হবে।',
+        analysisStatus: 'Analyzed',
+        analyses: [
+          {
+            id: 'ANL-1003',
+            analyzedAt: isoDaysOffset(-3, -1),
+            language: 'Bengali',
+            findings: [
+              {
+                id: 'FND-PREV-1004',
+                findingType: 'Question raised',
+                topicKey: 'monthly_contributions',
+                title: 'Investor asked about bank mandate setup steps for monthly auto-debit',
+                evidence: 'এখন প্রতি মাসে ১০,০০০ টাকা অটো-ডেবিট চালু করতে হলে আমাকে কী করতে হবে?',
+                confidence: 91,
+                explanation: 'Investor is ready to proceed with monthly BDT 10,000 auto-debit and requested onboarding steps.',
+                kbId: 'KB-07',
+                suggestedAction: 'Send the bank mandate authorization checklist and confirm signature timeline.',
+                responses: {
+                  simple: 'Once KYC is verified, signing the recurring bank mandate authorizes your bank to debit BDT 10,000 automatically each month.',
+                  whatsapp: 'নুসরাত আপু, ব্যাংক ম্যান্ডেট ফর্মটি সই করে পাঠালেই আপনার মাসিক ১০,০০০ টাকা অটো-ডেবিট চালু হয়ে যাবে।',
+                  guide: '1. Confirm KYC completion.\n2. Walk through bank mandate checklist (KB-07).'
+                },
+                reviewStatus: 'Confirmed'
+              }
+            ],
+            topicStates: {
+              how_sip_works: 'verified',
+              return_expectations: 'verified',
+              investment_risk: 'verified',
+              market_fluctuations: 'not_discussed',
+              withdrawal_conditions: 'not_discussed',
+              monthly_contributions: 'verified',
+              fees_and_charges: 'not_discussed',
+              investment_horizon: 'verified'
+            }
+          }
+        ]
+      },
+      // Tasnim Tabassum (LD-1009) — 2 conversations (Latest Banglish Phone Call Unanalyzed + Prior WhatsApp Analyzed)
+      {
+        id: 'CONV-1005',
+        leadId: 'LD-1009',
+        type: 'Phone Call',
+        source: 'Facebook Campaign Callback',
+        language: 'Banglish',
+        timestamp: isoDaysOffset(-1, -1),
+        duration: '06m 12s',
+        transcript: trustLensSamples[2].transcript,
+        analysisStatus: 'Unanalyzed',
+        analyses: []
+      },
+      {
+        id: 'CONV-1006',
+        leadId: 'LD-1009',
+        type: 'WhatsApp',
+        source: 'Initial Inquiry Message',
+        language: 'English',
+        timestamp: isoDaysOffset(-4, -2),
+        duration: '',
+        transcript:
+          'Investor (Tasnim): Hi, I saw the IDLC SIP Wealth Creation post on Facebook. Could someone call me in the evening to explain how monthly investing works?\n' +
+          'Sales Rep: Certainly Tasnim apu, we have scheduled a call for tomorrow evening.',
+        analysisStatus: 'Analyzed',
+        analyses: [
+          {
+            id: 'ANL-1004',
+            analyzedAt: isoDaysOffset(-4, -1),
+            language: 'English',
+            findings: [
+              {
+                id: 'FND-PREV-1006',
+                findingType: 'Knowledge gap',
+                topicKey: 'how_sip_works',
+                title: 'First-time inquiry requesting overview of how monthly SIP works',
+                evidence: 'Could someone call me in the evening to explain how monthly investing works?',
+                confidence: 88,
+                explanation: 'Investor requested an introductory explanation during evening hours.',
+                kbId: 'KB-01',
+                suggestedAction: 'Cover SIP basics, market-linked return expectations, and horizon during evening call.',
+                responses: {
+                  simple: 'SIP lets you invest a fixed amount every month systematically into market-linked instruments rather than investing a lump sum all at once.',
+                  whatsapp: 'Hi Tasnim apu, looking forward to our evening call to walk you through how monthly SIP works and answer all your questions clearly.',
+                  guide: '1. Explain SIP basics (KB-01).\n2. Clarify market-linked returns early (KB-03).'
+                },
+                reviewStatus: 'Confirmed'
+              }
+            ],
+            topicStates: {
+              how_sip_works: 'needs_clarification',
+              return_expectations: 'not_discussed',
+              investment_risk: 'not_discussed',
+              market_fluctuations: 'not_discussed',
+              withdrawal_conditions: 'not_discussed',
+              monthly_contributions: 'not_discussed',
+              fees_and_charges: 'not_discussed',
+              investment_horizon: 'not_discussed'
+            }
+          }
+        ]
+      },
+      // Tanvir Hasan (LD-1003) — 2 conversations (Latest Email Needs Human Review + Prior Phone Call Analyzed)
+      {
+        id: 'CONV-1007',
+        leadId: 'LD-1003',
+        type: 'Email',
+        source: 'Payment Recovery Email',
+        language: 'English',
+        timestamp: isoDaysOffset(-1, -3),
+        duration: '',
+        transcript:
+          'Investor (Tanvir): Hello Ashraful, I received an SMS that my first BDT 15,000 SIP debit could not be processed because my salary arrived a day late. Will there be any hidden penalty fee or will my account be cancelled?\n' +
+          'Sales Rep: Hi Tanvir, thank you for letting us know promptly. Let me verify the retry schedule and share the approved product guidelines.',
+        analysisStatus: 'Needs Human Review',
+        analyses: [
+          {
+            id: 'ANL-1005',
+            analyzedAt: isoDaysOffset(-1, -2),
+            language: 'English',
+            findings: [
+              {
+                id: 'FND-PREV-1007',
+                findingType: 'Question raised',
+                topicKey: 'fees_and_charges',
+                title: 'Investor asked whether a delayed first debit incurs hidden penalty fees',
+                evidence: 'Will there be any hidden penalty fee or will my account be cancelled?',
+                confidence: 92,
+                explanation: 'Investor wants assurance regarding penalty charges and account continuity after a failed first installment debit.',
+                kbId: 'KB-06',
+                suggestedAction: 'Confirm retry window and share official approved fee documentation without inventing penalty rules.',
+                responses: {
+                  simple: 'Product information requires verification. Please consult the approved product documentation regarding missed debit terms. We can help reschedule your first BDT 15,000 debit cleanly.',
+                  whatsapp: 'Hi Tanvir bhai, no need to worry—let us align your debit date after your salary credit and share the official product terms so everything is transparent.',
+                  guide: '1. Reassure investor about debit retry.\n2. Refer strictly to official fee documentation (KB-06).'
+                },
+                reviewStatus: 'Needs Review'
+              }
+            ],
+            topicStates: {
+              how_sip_works: 'verified',
+              return_expectations: 'verified',
+              investment_risk: 'verified',
+              market_fluctuations: 'verified',
+              withdrawal_conditions: 'verified',
+              monthly_contributions: 'needs_clarification',
+              fees_and_charges: 'needs_clarification',
+              investment_horizon: 'verified'
+            }
+          }
+        ]
+      },
+      {
+        id: 'CONV-1008',
+        leadId: 'LD-1003',
+        type: 'Phone Call',
+        source: 'Mandate Confirmation Call',
+        language: 'Banglish',
+        timestamp: isoDaysOffset(-5, -2),
+        duration: '03m 55s',
+        transcript:
+          'Sales Rep: Tanvir bhai, apnar bank mandate approve hoye geche. First installment next week e debit hobe.\n' +
+          'Investor (Tanvir): Great news vaiya! 15,000 taka 10 bochorer retirement plan hishebe shuru korte chai.',
+        analysisStatus: 'Analyzed',
+        analyses: [
+          {
+            id: 'ANL-1006',
+            analyzedAt: isoDaysOffset(-5, -1),
+            language: 'Banglish',
+            findings: [
+              {
+                id: 'FND-PREV-1008',
+                findingType: 'Insufficient evidence',
+                topicKey: 'investment_horizon',
+                title: 'Routine mandate confirmation with no misconception detected',
+                evidence: '15,000 taka 10 bochorer retirement plan hishebe shuru korte chai.',
+                confidence: 84,
+                explanation: 'Investor confirmed 10-year retirement horizon and BDT 15,000 monthly contribution.',
+                kbId: 'KB-04',
+                suggestedAction: 'Confirm first installment debit date after salary credit.',
+                responses: {
+                  simple: 'Your bank mandate is ready for your 10-year BDT 15,000 monthly SIP plan. We will notify you once your first installment is confirmed.',
+                  whatsapp: 'Great Tanvir bhai! Mandate ready for your 10-year BDT 15,000 monthly SIP. Will confirm once first debit completes.',
+                  guide: '1. Confirm debit date.\n2. Track first installment activation.'
+                },
+                reviewStatus: 'Confirmed'
+              }
+            ],
+            topicStates: {
+              how_sip_works: 'verified',
+              return_expectations: 'verified',
+              investment_risk: 'verified',
+              market_fluctuations: 'not_discussed',
+              withdrawal_conditions: 'not_discussed',
+              monthly_contributions: 'verified',
+              fees_and_charges: 'not_discussed',
+              investment_horizon: 'verified'
+            }
+          }
+        ]
+      },
+      // Sadia Islam (LD-1004)
+      {
+        id: 'CONV-1009',
+        leadId: 'LD-1004',
+        type: 'Meeting Notes',
+        source: 'Advisory Review Meeting',
+        language: 'English',
+        timestamp: isoDaysOffset(-2, -1),
+        duration: '18m 00s',
+        transcript:
+          'Sales Rep: Met with Sadia Islam to confirm her first BDT 25,000 monthly SIP installment cleared cleanly.\n' +
+          'Investor (Sadia): Everything went smoothly. I understand the returns fluctuate with market NAV and I am planning to hold for 10 years toward a home down payment.',
+        analysisStatus: 'Analyzed',
+        analyses: [
+          {
+            id: 'ANL-1007',
+            analyzedAt: isoDaysOffset(-2, 0),
+            language: 'English',
+            findings: [
+              {
+                id: 'FND-PREV-1009',
+                findingType: 'Insufficient evidence',
+                topicKey: 'investment_risk',
+                title: 'Investor demonstrates clear understanding of market-linked NAV and 10-year horizon',
+                evidence: 'I understand the returns fluctuate with market NAV and I am planning to hold for 10 years',
+                confidence: 95,
+                explanation: 'No misunderstandings detected; investor clearly articulated market fluctuation awareness.',
+                kbId: 'KB-03',
+                suggestedAction: 'Schedule standard quarterly portfolio check-in.',
+                responses: {
+                  simple: 'Thank you for confirming everything went smoothly. We are here whenever you need product updates or quarterly reviews.',
+                  whatsapp: 'Glad to hear your first BDT 25,000 SIP installment went smoothly, Sadia apu! Reach out anytime.',
+                  guide: '1. Maintain quarterly check-in cadence.'
+                },
+                reviewStatus: 'Confirmed'
+              }
+            ],
+            topicStates: {
+              how_sip_works: 'verified',
+              return_expectations: 'verified',
+              investment_risk: 'verified',
+              market_fluctuations: 'verified',
+              withdrawal_conditions: 'verified',
+              monthly_contributions: 'verified',
+              fees_and_charges: 'verified',
+              investment_horizon: 'verified'
+            }
+          }
+        ]
+      },
+      // Farhana Akter (LD-1006) — Unanalyzed
+      {
+        id: 'CONV-1010',
+        leadId: 'LD-1006',
+        type: 'WhatsApp',
+        source: 'WhatsApp KYC Follow-up',
+        language: 'Banglish',
+        timestamp: isoDaysOffset(0, -3),
+        duration: '',
+        transcript:
+          'Investor (Farhana): Apu ami utility bill ta ajke rat e pathabo. Ekta proshno chilo—market jodi down hoye jay tahole ki amar puro taka loss hoye jabe?\n' +
+          'Sales Rep: Khub bhalo proshno Farhana apu, ami apnake detail e bujhiye dichi.',
+        analysisStatus: 'Unanalyzed',
+        analyses: []
+      },
+      // Humayra Kabir (LD-1017) — Needs Human Review
+      {
+        id: 'CONV-1011',
+        leadId: 'LD-1017',
+        type: 'Email',
+        source: 'Investor Email Inquiry',
+        language: 'English',
+        timestamp: isoDaysOffset(-1, -5),
+        duration: '',
+        transcript:
+          'Investor (Humayra): Thank you for the brochure. Could you confirm whether management fees are deducted separately from my bank account or reflected within fund NAV? Also, what happens if I need to withdraw after 2 years?',
+        analysisStatus: 'Needs Human Review',
+        analyses: [
+          {
+            id: 'ANL-1008',
+            analyzedAt: isoDaysOffset(-1, -4),
+            language: 'English',
+            findings: [
+              {
+                id: 'FND-PREV-1011',
+                findingType: 'Knowledge gap',
+                topicKey: 'fees_and_charges',
+                title: 'Investor asked how management fees are billed and about 2-year withdrawal terms',
+                evidence: 'Could you confirm whether management fees are deducted separately from my bank account or reflected within fund NAV?',
+                confidence: 90,
+                explanation: 'Investor seeks fee and withdrawal verification prior to starting application.',
+                kbId: 'KB-06',
+                suggestedAction: 'Send official IDLC fee schedule and withdrawal terms document.',
+                responses: {
+                  simple: 'Product information requires verification. Please consult the approved product documentation for how fees are accounted for and exact withdrawal terms.',
+                  whatsapp: 'Hi Humayra, great questions on fees and withdrawal timing—I am emailing you the official IDLC product documentation so you have verified details before applying.',
+                  guide: '1. Share KB-05 and KB-06 official documents.\n2. Confirm readiness to start online application.'
+                },
+                reviewStatus: 'Needs Review'
+              }
+            ],
+            topicStates: {
+              how_sip_works: 'verified',
+              return_expectations: 'verified',
+              investment_risk: 'not_discussed',
+              market_fluctuations: 'not_discussed',
+              withdrawal_conditions: 'needs_clarification',
+              monthly_contributions: 'verified',
+              fees_and_charges: 'needs_clarification',
+              investment_horizon: 'verified'
+            }
+          }
+        ]
+      },
+      // Zahirul Haque (LD-1014) — Analyzed
+      {
+        id: 'CONV-1012',
+        leadId: 'LD-1014',
+        type: 'Phone Call',
+        source: 'Qualification Call',
+        language: 'Banglish',
+        timestamp: isoDaysOffset(-2, -3),
+        duration: '04m 45s',
+        transcript:
+          'Investor (Zahirul): Vaiya ami 10,000 taka monthly SIP korte chai 5 bochorer jonno. Application form fill up korte apni ektu screen-share e help korben?\n' +
+          'Sales Rep: Oboshshoi Zahirul bhai, ami ajke bikale ekta short walkthrough schedule kore dichi.',
+        analysisStatus: 'Analyzed',
+        analyses: [
+          {
+            id: 'ANL-1009',
+            analyzedAt: isoDaysOffset(-2, -2),
+            language: 'Banglish',
+            findings: [
+              {
+                id: 'FND-PREV-1012',
+                findingType: 'Insufficient evidence',
+                topicKey: 'how_sip_works',
+                title: 'Qualified investor requesting assisted application walkthrough',
+                evidence: 'Application form fill up korte apni ektu screen-share e help korben?',
+                confidence: 86,
+                explanation: 'No misconception detected; investor requested hands-on application guidance.',
+                kbId: 'KB-08',
+                suggestedAction: 'Conduct screen-share walkthrough and verify NID/bank documents.',
+                responses: {
+                  simple: 'We have scheduled your guided walkthrough. Please keep your NID and bank cheque leaf ready so we can submit smoothly.',
+                  whatsapp: 'Zahirul bhai, walkthrough scheduled! NID ar bank cheque leaf ready rakhle 10 minute ei form fill up hoye jabe.',
+                  guide: '1. Walk through online form.\n2. Review KB-08 KYC documents.'
+                },
+                reviewStatus: 'Confirmed'
+              }
+            ],
+            topicStates: {
+              how_sip_works: 'verified',
+              return_expectations: 'verified',
+              investment_risk: 'not_discussed',
+              market_fluctuations: 'not_discussed',
+              withdrawal_conditions: 'not_discussed',
+              monthly_contributions: 'verified',
+              fees_and_charges: 'not_discussed',
+              investment_horizon: 'verified'
+            }
+          }
+        ]
+      },
+      // Shabnam Yasmin (LD-1011) — Unanalyzed
+      {
+        id: 'CONV-1013',
+        leadId: 'LD-1011',
+        type: 'Phone Call',
+        source: 'Mandate Follow-up Call',
+        language: 'English',
+        timestamp: isoDaysOffset(-3, -2),
+        duration: '03m 20s',
+        transcript:
+          'Investor (Shabnam): I downloaded the bank mandate form for BDT 8,000 per month. Before I sign it, is my return guaranteed at 10% every year, and can I withdraw if I travel abroad next year?',
+        analysisStatus: 'Unanalyzed',
+        analyses: []
+      },
+      // Kamruzzaman Mia (LD-1016) — Unanalyzed
+      {
+        id: 'CONV-1014',
+        leadId: 'LD-1016',
+        type: 'WhatsApp',
+        source: 'Activation Reminder',
+        language: 'Bengali',
+        timestamp: isoDaysOffset(-3, -4),
+        duration: '',
+        transcript:
+          'Investor (Kamruzzaman): ভাই, আমার ব্যাংক ম্যান্ডেট তো হয়ে গেছে। প্রথম ১০,০০০ টাকা কবে কাটবে আর কোনো আলাদা চার্জ আছে কি?',
+        analysisStatus: 'Unanalyzed',
+        analyses: []
+      },
+      // Nayeemul Islam (LD-1030) — Analysis Failed (to demonstrate retry & full 4-status handling)
+      {
+        id: 'CONV-1015',
+        leadId: 'LD-1030',
+        type: 'Phone Call',
+        source: 'Call Recording Transcript',
+        language: 'Banglish',
+        timestamp: isoDaysOffset(-5, -3),
+        duration: '02m 50s',
+        transcript:
+          'Investor (Nayeemul): Vaiya amar kache mone hoy SIP e guaranteed profit thaka uchit, market risk nite chai na ekhon. Pore chinta korbo.',
+        analysisStatus: 'Analysis Failed',
+        analyses: []
+      }
+    ];
+
     return {
-      version: 4,
+      version: 5,
       activeRole: 'admin',
       activeUserId: 'USR-01',
       leadsViewMode: 'table',
@@ -2414,6 +2920,7 @@
       users: users,
       roleProfiles: roleProfiles,
       leads: leads,
+      conversations: conversations,
       tasks: tasks,
       activities: activities,
       campaigns: campaigns,

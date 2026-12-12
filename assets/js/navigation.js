@@ -155,15 +155,16 @@
     },
     {
       num: '08',
-      title: 'Flagship Innovation 2 — TrustLens AI (Overview & 5 Submodules)',
+      title: 'Flagship Innovation 2 — TrustLens AI (Conversation Inbox First)',
       route: 'trustlens',
-      subtab: 'overview',
-      summary: 'Opens the dedicated TrustLens AI Dashboard for Managers/Admins, Conversation Analysis for Sales Reps, and Campaign Confusion Radar for Marketing Managers.',
+      subtab: 'analysis',
+      summary: 'Starts directly in the CRM-connected Conversation Inbox (or Campaign Confusion Radar for Marketing Managers) so reps analyze existing investor interactions in one click.',
       actions: [
-        'Start on <strong>TrustLens AI Overview</strong> to view Conversations Analyzed (128), Knowledge Gaps Detected (34), Needs Human Review (12), Follow-ups Created (27), Most Observed Investor Concerns, and Recent AI Findings.',
-        'Open <strong>Conversation Analysis</strong> to load English (Rahim Ahmed), Bengali (Nusrat Jahan), or Banglish (Tasnim Tabassum) samples, or paste/upload a transcript and click <strong>Analyze Conversation</strong>.',
-        'Inspect exact amber-highlighted transcript evidence, copy <strong>Simple / WhatsApp / Call Guide</strong> responses, and record human-in-the-loop review decisions (<strong>Confirm</strong>, <strong>Dismiss</strong>, <strong>Needs Review</strong>, <strong>Create Follow-up</strong>, or <strong>Escalate</strong>).',
-        'Explore <strong>Investor Understanding Map</strong>, <strong>Campaign Confusion Radar</strong>, <strong>Knowledge Base</strong>, and <strong>Review History</strong>.'
+        'Start in the <strong>Conversation Inbox</strong> — only CRM leads with recorded interactions appear, with search, quick view pills (All / Unanalyzed / Analyzed / Needs Review), interaction-type, language, salesperson, date filters, sorting, and pagination.',
+        'Click <strong>Rahim Ahmed (LD-1001 · English)</strong>, <strong>Nusrat Jahan (LD-1002 · Bengali)</strong>, or <strong>Tasnim Tabassum (LD-1009 · Banglish)</strong> to open their chronological Conversation Timeline.',
+        'Select any individual interaction (e.g., Rahim\'s latest Unanalyzed Phone Call) and click <strong>Analyze Conversation with AI</strong> — only the selected conversation is analyzed while previous interactions remain separate and versioned.',
+        'Inspect exact amber-highlighted transcript evidence, copy <strong>Simple / WhatsApp / Call Guide</strong> responses, and click <strong>Confirm</strong>, <strong>Dismiss</strong>, <strong>Needs Human Review</strong>, or <strong>Create Follow-up</strong>.',
+        'Click <strong>+ Add Conversation</strong> anytime to log or upload a new TXT/CSV transcript, or explore <strong>Overview</strong>, <strong>Investor Understanding Map</strong>, <strong>Campaign Confusion Radar</strong>, <strong>Knowledge Base</strong>, and <strong>Review History</strong>.'
       ]
     },
     {

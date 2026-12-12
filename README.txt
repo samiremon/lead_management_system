@@ -59,8 +59,10 @@ walkthrough:
       the exact same filtered dataset.
   3.  Open Rahim Ahmed (LD-1001) — BDT 5,000/mo intent, KYC Pending for 4 days.
   4.  Inspect Rahim's 11-stage Investor Journey rail.
-  5.  Open SIP TrustLens and run Demo AI analysis on Rahim's English sample (or
-      switch to Bengali / Banglish samples).
+  5.  Open SIP TrustLens — the Conversation Inbox opens directly with all CRM
+      leads that have recorded conversations. Search or click Rahim Ahmed
+      (LD-1001), select his latest Phone Call, and click "Analyze Conversation
+      with AI" (or open Nusrat Jahan in Bengali / Tasnim Tabassum in Banglish).
   6.  Inspect the evidence-linked "guaranteed returns" finding & transcript quote.
   7.  Click "Create Follow-up" on the finding and copy a compliance-safe response.
   8.  Open Campaign Confusion Radar to inspect aggregated campaign signals.
@@ -90,7 +92,7 @@ WORKSPACE:
 
 INTELLIGENCE:
   - SIP Momentum Engine (Recovery Queue, Funnel & Aging, 6 Rules, Insights)
-  - SIP TrustLens (Conversation Analysis, Understanding Map, Confusion Radar, KB, History)
+  - SIP TrustLens (Conversation Inbox & Detail Analysis, Overview, Understanding Map, Confusion Radar, KB, History)
   - Campaign Intelligence (Channel activation ROI + Confusion Radar)
 
 MARKETING:
@@ -109,7 +111,7 @@ MANAGEMENT:
 All leads, stage updates, assignments, activities, follow-up tasks, onboarding
 milestone progress, TrustLens review decisions, recovery tasks, campaigns,
 landing pages, posters, and settings are persisted in browser `localStorage`
-under key `idlc_sip_workspace_state_v4`. If `localStorage` is unavailable or
+under key `idlc_sip_workspace_state_v5`. If `localStorage` is unavailable or
 full, the storage layer falls back gracefully to in-memory state with a user
 warning toast.
 
