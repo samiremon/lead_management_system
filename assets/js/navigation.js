@@ -160,11 +160,11 @@
       subtab: 'analysis',
       summary: 'Starts directly in the CRM-connected Conversation Inbox (or Campaign Confusion Radar for Marketing Managers) so reps analyze existing investor interactions in one click.',
       actions: [
-        'Start in the <strong>Conversation Inbox</strong> — only CRM leads with recorded interactions appear, with search, quick view pills (All / Unanalyzed / Analyzed / Needs Review), interaction-type, language, salesperson, date filters, sorting, and pagination.',
-        'Click <strong>Rahim Ahmed (LD-1001 · English)</strong>, <strong>Nusrat Jahan (LD-1002 · Bengali)</strong>, or <strong>Tasnim Tabassum (LD-1009 · Banglish)</strong> to open their chronological Conversation Timeline.',
+        'Start in the <strong>Conversation Inbox</strong> — only CRM leads with recorded interactions appear, with search, quick view pills (All / Unanalyzed / Analyzed / Needs Review), interaction-type, salesperson, status, and date filters, sorting, and pagination.',
+        'Click <strong>Rahim Ahmed (LD-1001)</strong>, <strong>Nusrat Jahan (LD-1002)</strong>, or <strong>Tasnim Tabassum (LD-1009)</strong> to open their chronological Conversation Timeline.',
         'Select any individual interaction (e.g., Rahim\'s latest Unanalyzed Phone Call) and click <strong>Analyze Conversation with AI</strong> — only the selected conversation is analyzed while previous interactions remain separate and versioned.',
         'Inspect exact amber-highlighted transcript evidence, copy <strong>Simple / WhatsApp / Call Guide</strong> responses, and click <strong>Confirm</strong>, <strong>Dismiss</strong>, <strong>Needs Human Review</strong>, or <strong>Create Follow-up</strong>.',
-        'Click <strong>+ Add Conversation</strong> anytime to log or upload a new TXT/CSV transcript, or explore <strong>Overview</strong>, <strong>Investor Understanding Map</strong>, <strong>Campaign Confusion Radar</strong>, <strong>Knowledge Base</strong>, and <strong>Review History</strong>.'
+        'Click <strong>+ Add Conversation</strong> anytime to log or upload a new TXT/CSV transcript, or explore <strong>Overview</strong>, <strong>Campaign Confusion Radar</strong>, <strong>Knowledge Base</strong>, and <strong>Review History</strong>.'
       ]
     },
     {

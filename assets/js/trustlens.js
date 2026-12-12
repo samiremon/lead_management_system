@@ -253,6 +253,9 @@
     }
     lastRenderedRole = state.activeRole;
 
+    if (activeTab === 'map') {
+      activeTab = 'analysis';
+    }
     if (tlLevel === 'campaign' && ['radar', 'kb'].indexOf(activeTab) === -1) {
       activeTab = 'radar';
     }
@@ -288,14 +291,12 @@
         ? [
             { id: 'analysis', label: 'Conversation Analysis', count: unanalyzedCount > 0 ? unanalyzedCount + ' new' : scopedConvs.length },
             { id: 'overview', label: 'Overview' },
-            { id: 'map', label: 'Investor Understanding Map' },
             { id: 'kb', label: 'Knowledge Base', count: state.knowledgeBase.length },
             { id: 'history', label: 'Review History', count: state.trustLensHistory.length }
           ]
         : [
             { id: 'analysis', label: 'Conversation Analysis', count: unanalyzedCount > 0 ? unanalyzedCount + ' new' : scopedConvs.length },
             { id: 'overview', label: 'Overview' },
-            { id: 'map', label: 'Investor Understanding Map' },
             { id: 'radar', label: 'Campaign Confusion Radar' },
             { id: 'kb', label: 'Knowledge Base', count: state.knowledgeBase.length },
             { id: 'history', label: 'Review History', count: state.trustLensHistory.length }
@@ -317,11 +318,10 @@
       '    <span class="feature-brief-title">' + UI.icon('trustlens', 16) + ' What is SIP TrustLens?</span>' +
       '    <span class="badge badge-teal">' + UI.icon('shield', 12) + ' AI Intelligence · Human-Reviewed</span>' +
       '  </div>' +
-      '  <p class="feature-brief-desc">SIP TrustLens connects directly to recorded investor calls, WhatsApp chats, emails, and meeting notes inside your CRM. With one click, AI highlights potential misunderstandings in English, Bengali, or Banglish with exact supporting quotes, drafts IDLC-approved explanations, and flags recurring campaign confusion.</p>' +
+      '  <p class="feature-brief-desc">SIP TrustLens connects directly to recorded investor calls, WhatsApp chats, emails, and meeting notes inside your CRM. With one click, AI highlights potential misunderstandings with exact supporting quotes, drafts IDLC-approved explanations, and flags recurring campaign confusion.</p>' +
       '  <div class="feature-brief-pills">' +
       '    <span class="feature-brief-pill">CRM-connected Conversation Inbox</span>' +
       '    <span class="feature-brief-pill">One-click evidence-linked AI analysis</span>' +
-      '    <span class="feature-brief-pill">8-topic Investor Understanding Map</span>' +
       '    <span class="feature-brief-pill">Campaign Confusion Radar</span>' +
       '  </div>' +
       '</div>' +
@@ -345,7 +345,6 @@
       if (inboxView === 'detail' && inboxLeadId) renderInvestorConversationDetail(body, state, container);
       else renderConversationInbox(body, state, container);
     }
-    else if (activeTab === 'map') renderUnderstandingMapScreen(body, state, container);
     else if (activeTab === 'radar') renderConfusionRadarScreen(body, state);
     else if (activeTab === 'kb') renderKnowledgeBaseScreen(body, state, container, canEditKb);
     else if (activeTab === 'history') renderReviewHistoryScreen(body, state, container);
@@ -480,7 +479,7 @@
 
       /* Search & Filters Bar */
       '<div class="filters-panel">' +
-      '  <div class="filters-grid" style="grid-template-columns:repeat(6,minmax(0,1fr));">' +
+      '  <div class="filters-grid" style="grid-template-columns:repeat(5,minmax(0,1fr));">' +
       '    <div class="form-group"><label class="form-label" for="inb-search">Search Investor</label><input id="inb-search" class="form-input" placeholder="Name, company, or ID" value="' + S.escapeHtml(inboxFilters.search) + '"></div>' +
       '    <div class="form-group"><label class="form-label" for="inb-type">Interaction Type</label><select id="inb-type" class="form-select"><option value="">All types</option>' +
       ['Phone Call', 'WhatsApp', 'Email', 'Meeting Notes', 'Manual Entry'].map(function (t) {
@@ -490,11 +489,6 @@
       '    <div class="form-group"><label class="form-label" for="inb-rep">Salesperson</label><select id="inb-rep" class="form-select"><option value="">All reps</option>' +
       reps.map(function (r) {
         return '<option value="' + r.id + '" ' + (inboxFilters.rep === r.id ? 'selected' : '') + '>' + S.escapeHtml(r.code) + '</option>';
-      }).join('') +
-      '    </select></div>' +
-      '    <div class="form-group"><label class="form-label" for="inb-lang">Language</label><select id="inb-lang" class="form-select"><option value="">All languages</option>' +
-      ['English', 'Bengali', 'Banglish'].map(function (lg) {
-        return '<option value="' + lg + '" ' + (inboxFilters.language === lg ? 'selected' : '') + '>' + lg + '</option>';
       }).join('') +
       '    </select></div>' +
       '    <div class="form-group"><label class="form-label" for="inb-status">AI Status</label><select id="inb-status" class="form-select"><option value="">All statuses</option>' +
@@ -521,7 +515,6 @@
         '    <th class="sortable nowrap" data-inb-sort="type">Latest' + sortInd('type') + '</th>' +
         '    <th class="sortable nowrap" data-inb-sort="latestTimestamp">Date &amp; Time' + sortInd('latestTimestamp') + '</th>' +
         '    <th class="nowrap">Salesperson</th>' +
-        '    <th class="sortable nowrap" data-inb-sort="language">Language' + sortInd('language') + '</th>' +
         '    <th class="sortable nowrap" data-inb-sort="status">AI Status' + sortInd('status') + '</th>' +
         '    <th class="text-right nowrap">Action</th>' +
         '  </tr></thead>' +
@@ -537,7 +530,6 @@
             '<td class="nowrap"><span class="badge badge-neutral">' + S.escapeHtml(r.latestType) + '</span></td>' +
             '<td class="mono text-xs text-secondary nowrap">' + S.formatDateTime(r.latest.timestamp) + '</td>' +
             '<td class="text-xs nowrap">' + S.escapeHtml(rep ? rep.code : 'Unassigned') + '</td>' +
-            '<td class="text-xs text-strong nowrap">' + S.escapeHtml(r.latestLanguage) + '</td>' +
             '<td class="nowrap">' + statusBadgeHtml(r.latestStatus) + '</td>' +
             '<td class="text-right nowrap"><button type="button" class="btn btn-secondary btn-sm" data-inb-btn="' + r.lead.id + '">View</button></td>' +
             '</tr>';
@@ -704,7 +696,7 @@
         '</div>' +
         '<div class="mono text-xs text-muted">' + S.formatDateTime(c.timestamp) + (c.duration ? ' · ' + S.escapeHtml(c.duration) : '') + '</div>' +
         '<div class="flex items-center justify-between text-xs text-secondary">' +
-        '  <span>' + S.escapeHtml(c.language) + ' · ' + S.escapeHtml(c.source) + '</span>' +
+        '  <span>' + S.escapeHtml(c.source) + '</span>' +
         '  <span class="mono">' + (runCount > 0 ? runCount + ' analysis' : 'Transcript ready') + '</span>' +
         '</div>' +
         '<div class="text-xs text-muted truncate">' + S.escapeHtml(c.transcript.replace(/\n/g, ' ').slice(0, 75)) + '...</div>' +
@@ -853,7 +845,6 @@
       '          <div class="flex items-center gap-2 flex-wrap">' +
       '            <h3 class="card-title">' + S.escapeHtml(currentConv.type) + ' — ' + S.escapeHtml(currentConv.source) + '</h3>' +
       statusBadgeHtml(currentConv.analysisStatus) +
-      '            <span class="badge badge-neutral">' + S.escapeHtml(currentConv.language) + '</span>' +
       '          </div>' +
       '          <p class="card-subtitle">' + S.formatDateTime(currentConv.timestamp) + (currentConv.duration ? ' · Duration: ' + S.escapeHtml(currentConv.duration) : '') + ' · Record ID: ' + currentConv.id + '</p>' +
       '        </div>' +
@@ -1097,9 +1088,8 @@
         }).join('') +
         '  </select></div>' +
         '  <div class="form-group"><label class="form-label" for="ac-type">Interaction Source</label><select id="ac-type" class="form-select"><option>Phone Call</option><option>WhatsApp</option><option>Email</option><option>Meeting Notes</option><option>Manual Entry</option></select></div>' +
-        '  <div class="form-group"><label class="form-label" for="ac-lang">Language</label><select id="ac-lang" class="form-select"><option>English</option><option>Bengali</option><option>Banglish</option></select></div>' +
         '  <div class="form-group"><label class="form-label" for="ac-dur">Duration (Optional)</label><input id="ac-dur" class="form-input mono" placeholder="e.g., 05m 10s"></div>' +
-        '  <div class="form-group"><label class="form-label" for="ac-file">Upload TXT / CSV Transcript</label><input type="file" id="ac-file" accept=".txt,.csv" class="form-input"></div>' +
+        '  <div class="form-group full"><label class="form-label" for="ac-file">Upload TXT / CSV Transcript</label><input type="file" id="ac-file" accept=".txt,.csv" class="form-input"></div>' +
         '  <div class="form-group full"><label class="form-label" for="ac-txt">Conversation Transcript <span class="form-required">*</span></label><textarea id="ac-txt" class="form-textarea" rows="6" placeholder="Paste conversation transcript with speaker labels..."></textarea></div>' +
         '</div>',
       footerHtml:
@@ -1126,7 +1116,7 @@
             leadId: leadId,
             type: dialog.querySelector('#ac-type').value,
             source: dialog.querySelector('#ac-type').value,
-            language: dialog.querySelector('#ac-lang').value,
+            language: window.SIPCRM.AIProvider.detectLanguage(transcript),
             duration: dialog.querySelector('#ac-dur').value.trim(),
             transcript: transcript
           });
@@ -1163,8 +1153,8 @@
     ];
 
     var recentFindings = [
-      { leadId: 'LD-1001', name: 'Rahim Ahmed', status: 'Misconception detected', badgeCls: 'badge-danger', topic: 'Return expectations · English call' },
-      { leadId: 'LD-1002', name: 'Nusrat Jahan', status: 'Needs clarification', badgeCls: 'badge-warning', topic: 'Withdrawal conditions · Bengali WhatsApp' },
+      { leadId: 'LD-1001', name: 'Rahim Ahmed', status: 'Misconception detected', badgeCls: 'badge-danger', topic: 'Return expectations · Phone call' },
+      { leadId: 'LD-1002', name: 'Nusrat Jahan', status: 'Needs clarification', badgeCls: 'badge-warning', topic: 'Withdrawal conditions · WhatsApp' },
       { leadId: 'LD-1003', name: 'Tanvir Hasan', status: 'Not discussed', badgeCls: 'badge-neutral', topic: 'Fees & charges · Onboarding email' }
     ];
 
@@ -1172,8 +1162,8 @@
 
     mount.innerHTML =
       '<div class="kpi-grid-8" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px;">' +
-      '  <div class="kpi-card" data-tl-jump="analysis" role="button" tabindex="0"><div class="kpi-label">Conversations Analyzed</div><div class="kpi-value num">' + analyzedCount + '</div><div class="kpi-foot"><span class="text-xs text-muted">EN · BN · Banglish</span><span class="text-xs">Inbox →</span></div></div>' +
-      '  <div class="kpi-card" data-tl-jump="map" role="button" tabindex="0"><div class="kpi-label">Knowledge Gaps Detected</div><div class="kpi-value num text-strong">' + gapsCount + '</div><div class="kpi-foot"><span class="text-xs text-muted">Across 8 SIP topics</span><span class="text-xs">View Map →</span></div></div>' +
+      '  <div class="kpi-card" data-tl-jump="analysis" role="button" tabindex="0"><div class="kpi-label">Conversations Analyzed</div><div class="kpi-value num">' + analyzedCount + '</div><div class="kpi-foot"><span class="text-xs text-muted">Across recorded interactions</span><span class="text-xs">Inbox →</span></div></div>' +
+      '  <div class="kpi-card" data-tl-jump="analysis" role="button" tabindex="0"><div class="kpi-label">Knowledge Gaps Detected</div><div class="kpi-value num text-strong">' + gapsCount + '</div><div class="kpi-foot"><span class="text-xs text-muted">Across 8 SIP topics</span><span class="text-xs">Open Inbox →</span></div></div>' +
       '  <div class="kpi-card is-alert" data-tl-jump="history|Needs Review" role="button" tabindex="0"><div class="kpi-label">Needs Human Review</div><div class="kpi-value num text-danger">' + reviewCount + '</div><div class="kpi-foot"><span class="text-xs text-danger">Awaiting advisor check</span><span class="text-xs">Review →</span></div></div>' +
       '  <div class="kpi-card is-confirmed" data-tl-jump="history|Follow-up Created" role="button" tabindex="0"><div class="kpi-label">Follow-ups Created</div><div class="kpi-value num text-success">' + followupsCount + '</div><div class="kpi-foot"><span class="text-xs text-success">Actioned by advisors</span><span class="text-xs">History →</span></div></div>' +
       '</div>' +
@@ -1303,8 +1293,8 @@
     var radarCampaigns = state.campaigns.filter(function (c) { return Boolean(c.confusionSnapshot); });
 
     mount.innerHTML =
-      '<div class="notice-banner warning mb-5">' + UI.icon('shield', 16) +
-      '<div class="text-xs"><strong>Statistical &amp; Privacy Safeguards:</strong> Aggregated topic signals only (zero personal customer data). All figures are illustrative demo statistics. Campaigns with small sample sizes (n &lt; 15) are flagged as preliminary and never trigger automatic poster changes without human marketing review.</div>' +
+      '<div class="notice-banner teal mb-5">' + UI.icon('info', 16) +
+      '<div class="text-xs"><strong>Campaign Confusion Radar:</strong> Highlights recurring investor questions and misunderstandings associated with each marketing campaign so teams can refine posters and landing page messaging.</div>' +
       '</div>' +
       '<div class="radar-campaign-grid">' +
       radarCampaigns.map(function (c) {
@@ -1463,7 +1453,7 @@
         var cls = h.reviewStatus === 'Confirmed' || h.reviewStatus === 'Follow-up Created' ? 'badge-success' : (h.reviewStatus === 'Dismissed' ? 'badge-neutral' : 'badge-warning');
         return '<tr>' +
           '<td class="mono text-xs text-muted" style="white-space:nowrap;">' + S.formatDate(h.analyzedAt) + '</td>' +
-          '<td><button type="button" class="lead-name-link" data-hist-lead="' + h.leadId + '">' + S.escapeHtml(h.leadName) + '</button><div class="text-xs text-muted">' + S.escapeHtml(h.source + ' · ' + h.language) + (h.conversationId ? ' · ' + h.conversationId : '') + '</div></td>' +
+          '<td><button type="button" class="lead-name-link" data-hist-lead="' + h.leadId + '">' + S.escapeHtml(h.leadName) + '</button><div class="text-xs text-muted">' + S.escapeHtml(h.source) + (h.conversationId ? ' · ' + h.conversationId : '') + '</div></td>' +
           '<td><div class="text-sm fw-500 text-strong">' + S.escapeHtml(h.findingTitle) + '</div><div class="text-xs text-muted mt-1">"' + S.escapeHtml(h.evidence) + '"</div></td>' +
           '<td class="mono text-xs">' + h.confidence + '%</td>' +
           '<td><span class="badge ' + cls + '">' + S.escapeHtml(h.reviewStatus) + '</span></td>' +

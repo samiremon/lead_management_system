@@ -92,7 +92,7 @@ WORKSPACE:
 
 INTELLIGENCE:
   - SIP Momentum Engine (Recovery Queue, Funnel & Aging, 6 Rules, Insights)
-  - SIP TrustLens (Conversation Inbox & Detail Analysis, Overview, Understanding Map, Confusion Radar, KB, History)
+  - SIP TrustLens (Conversation Inbox & Detail Analysis, Overview, Confusion Radar, KB, History)
   - Campaign Intelligence (Channel activation ROI + Confusion Radar)
 
 MARKETING:
