@@ -6,7 +6,7 @@
 (function () {
   window.SIPCRM = window.SIPCRM || {};
 
-  var STORAGE_KEY = 'idlc_sip_workspace_state_v3';
+  var STORAGE_KEY = 'idlc_sip_workspace_state_v4';
   var memoryFallback = null;
   var storageAvailable = true;
   var listeners = [];
@@ -405,6 +405,7 @@
       id: newId,
       name: payload.name.trim(),
       company: (payload.company || 'Independent / Self-Employed').trim(),
+      designation: (payload.designation || 'Retail Investor').trim(),
       phone: normalizePhone(payload.phone),
       email: (payload.email || '').trim().toLowerCase(),
       city: payload.city || 'Dhaka',

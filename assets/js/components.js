@@ -427,50 +427,182 @@
     }
   });
 
-  /* ---------- Circular Company Logo Badge & Circular User Profile Avatar ---------- */
-  var COMPANY_COLOR_MAP = {
-    'Grameenphone': { code: 'GP', bg: '#0078CF', fg: '#FFFFFF' },
-    'bKash Limited': { code: 'bK', bg: '#D12053', fg: '#FFFFFF' },
-    'Square Pharma': { code: 'SQ', bg: '#0F5132', fg: '#FFFFFF' },
-    'BRAC': { code: 'BR', bg: '#EC008C', fg: '#FFFFFF' },
-    'Unilever Bangladesh': { code: 'UL', bg: '#1F36C7', fg: '#FFFFFF' },
-    'City Bank': { code: 'CB', bg: '#B91C1C', fg: '#FFFFFF' },
-    'Robi Axiata': { code: 'RB', bg: '#DC2626', fg: '#FFFFFF' },
-    'PRAN-RFL Group': { code: 'PR', bg: '#15803D', fg: '#FFFFFF' },
-    'Walton Hi-Tech': { code: 'WL', bg: '#0369A1', fg: '#FFFFFF' },
-    'ACI Limited': { code: 'AC', bg: '#1D4ED8', fg: '#FFFFFF' },
-    'Eastern Bank': { code: 'EB', bg: '#0E7490', fg: '#FFFFFF' },
-    'Beximco Group': { code: 'BX', bg: '#334155', fg: '#FFFFFF' },
-    'Pathao Limited': { code: 'PT', bg: '#E11D48', fg: '#FFFFFF' },
-    'ShopUp': { code: 'SU', bg: '#EA580C', fg: '#FFFFFF' },
-    'Renata Limited': { code: 'RN', bg: '#047857', fg: '#FFFFFF' },
-    'Berger Paints BD': { code: 'BP', bg: '#2563EB', fg: '#FFFFFF' },
-    'BSRM Steels': { code: 'BS', bg: '#991B1B', fg: '#FFFFFF' },
-    'Apex Footwear': { code: 'AP', bg: '#18181B', fg: '#FFFFFF' },
-    'Meghna Group': { code: 'MG', bg: '#0F766E', fg: '#FFFFFF' },
-    'Marico Bangladesh': { code: 'MR', bg: '#0284C7', fg: '#FFFFFF' },
-    'Chaldal Limited': { code: 'CD', bg: '#CA8A04', fg: '#FFFFFF' },
-    'Nestle Bangladesh': { code: 'NS', bg: '#374151', fg: '#FFFFFF' },
-    'Standard Chartered BD': { code: 'SC', bg: '#166534', fg: '#FFFFFF' },
-    'Olympic Industries': { code: 'OL', bg: '#7C2D12', fg: '#FFFFFF' }
+  /* ---------- Circular Company Vector Emblem Logos & User Profile Avatars ---------- */
+  var COMPANY_LOGO_SVGS = {
+    // Grameenphone — iconic 4-petal blue knot emblem
+    'Grameenphone':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>' +
+      '<circle cx="18" cy="18" r="12.5" fill="#0078CF"/>' +
+      '<path d="M18 9.5 C21.5 12, 21.5 16, 18 18 C14.5 16, 14.5 12, 18 9.5 Z" fill="#FFFFFF"/>' +
+      '<path d="M18 26.5 C21.5 24, 21.5 20, 18 18 C14.5 20, 14.5 24, 18 26.5 Z" fill="#FFFFFF"/>' +
+      '<path d="M9.5 18 C12 14.5, 16 14.5, 18 18 C16 21.5, 12 21.5, 9.5 18 Z" fill="#E0F2FE"/>' +
+      '<path d="M26.5 18 C24 14.5, 20 14.5, 18 18 C20 21.5, 24 21.5, 26.5 18 Z" fill="#E0F2FE"/>',
+
+    // bKash — iconic magenta geometric origami bird
+    'bKash Limited':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#F3C4D3" stroke-width="1"/>' +
+      '<polygon points="9,14 19,10 17,19" fill="#E2136E"/>' +
+      '<polygon points="17,19 27,13 21,23" fill="#B50E56"/>' +
+      '<polygon points="11,24 17,19 21,23" fill="#F0488E"/>' +
+      '<polygon points="24,11 28,12.5 25,14.5" fill="#E2136E"/>',
+
+    // Square Pharma — iconic emerald concentric square emblem
+    'Square Pharma':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>' +
+      '<rect x="9.5" y="9.5" width="17" height="17" rx="2" fill="none" stroke="#0F5132" stroke-width="2.5"/>' +
+      '<rect x="14" y="14" width="8" height="8" rx="1" fill="#16A34A"/>',
+
+    // BRAC — iconic magenta ribbon & diamond mark
+    'BRAC':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#F5C2E0" stroke-width="1"/>' +
+      '<rect x="9" y="11" width="18" height="14" rx="3" fill="#EC008C"/>' +
+      '<polygon points="18,13.5 22.5,18 18,22.5 13.5,18" fill="#FFFFFF"/>' +
+      '<circle cx="18" cy="18" r="2" fill="#EC008C"/>',
+
+    // Unilever — iconic royal blue ornate U emblem
+    'Unilever Bangladesh':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>' +
+      '<path d="M12 10 V19.5 C12 23.2 14.7 25.5 18 25.5 C21.3 25.5 24 23.2 24 19.5 V10" fill="none" stroke="#1F36C7" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<circle cx="12" cy="13" r="1.3" fill="#60A5FA"/><circle cx="24" cy="13" r="1.3" fill="#60A5FA"/><circle cx="18" cy="25" r="1.4" fill="#60A5FA"/>',
+
+    // City Bank — crimson institutional pillar shield
+    'City Bank':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>' +
+      '<path d="M18 8.5 L26 12 V19 C26 23.5 22.2 26.5 18 27.5 C13.8 26.5 10 23.5 10 19 V12 Z" fill="#C82027"/>' +
+      '<rect x="13.5" y="14" width="2.2" height="8" fill="#FFFFFF"/><rect x="16.9" y="12.5" width="2.2" height="9.5" fill="#FFFFFF"/><rect x="20.3" y="15.5" width="2.2" height="6.5" fill="#FFFFFF"/>',
+
+    // Robi Axiata — folded red multi-facet prism
+    'Robi Axiata':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>' +
+      '<polygon points="18,8 26.5,18 18,28 9.5,18" fill="#DC2626"/>' +
+      '<polygon points="18,8 26.5,18 18,18" fill="#EF4444"/>' +
+      '<polygon points="18,18 26.5,18 18,28" fill="#991B1B"/>' +
+      '<polygon points="18,13 21.5,18 18,23 14.5,18" fill="#FFFFFF"/>',
+
+    // PRAN-RFL — vibrant green twin leaf emblem
+    'PRAN-RFL Group':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>' +
+      '<path d="M10 23 C10 14, 17 10, 26 11 C25 19, 20 25, 11 25 Z" fill="#15803D"/>' +
+      '<path d="M11 24 C15 20, 19 16, 24 12.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>',
+
+    // Walton Hi-Tech — blue dynamic wing emblem
+    'Walton Hi-Tech':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>' +
+      '<path d="M8.5 13 L13 24 L18 15 L23 24 L27.5 13" fill="none" stroke="#0369A1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="18" cy="10.5" r="2" fill="#0284C7"/>',
+
+    // ACI Limited — blue triangular prism emblem
+    'ACI Limited':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>' +
+      '<polygon points="18,9 27,25 9,25" fill="#1D4ED8"/>' +
+      '<polygon points="18,15 22.5,23 13.5,23" fill="#FFFFFF"/>',
+
+    // Eastern Bank — cyan/gold horizon wave
+    'Eastern Bank':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#A5F3FC" stroke-width="1"/>' +
+      '<circle cx="18" cy="15.5" r="5" fill="#F59E0B"/>' +
+      '<path d="M8.5 21 C12 18.5, 15 23.5, 18.5 21 C22 18.5, 25 23.5, 27.5 21 V26 C24.5 28.5 11.5 28.5 8.5 26 Z" fill="#0E7490"/>',
+
+    // Beximco Group — geometric slate hexagon cube
+    'Beximco Group':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>' +
+      '<polygon points="18,8.5 26,13 26,23 18,27.5 10,23 10,13" fill="#1E293B"/>' +
+      '<path d="M18 8.5 V18 M18 18 L26 13 M18 18 L10 13" stroke="#FFFFFF" stroke-width="1.6"/>',
+
+    // Pathao — crimson speed arrow emblem
+    'Pathao Limited':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1"/>' +
+      '<circle cx="18" cy="18" r="11.5" fill="#E11D48"/>' +
+      '<path d="M13 21 L22 14 M16.5 13.5 L22.5 13.5 L21 19.5" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+
+    // ShopUp — orange commerce bag + growth arrow
+    'ShopUp':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#FED7AA" stroke-width="1"/>' +
+      '<rect x="11" y="14" width="14" height="12" rx="2.5" fill="#EA580C"/>' +
+      '<path d="M14.5 14 V12 C14.5 10 21.5 10 21.5 12 V14" fill="none" stroke="#EA580C" stroke-width="2"/>' +
+      '<path d="M18 22 V17 M15.5 19.5 L18 17 L20.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+
+    // Renata — emerald healthcare cross hexagon
+    'Renata Limited':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1"/>' +
+      '<polygon points="18,9 25.5,13.5 25.5,22.5 18,27 10.5,22.5 10.5,13.5" fill="#047857"/>' +
+      '<path d="M18 13.5 V22.5 M13.5 18 H22.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>',
+
+    // Berger Paints — vibrant multi-color paint drop ribbon
+    'Berger Paints BD':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>' +
+      '<path d="M18 9 C18 9 25 16.5 25 21 C25 24.8 21.8 27 18 27 C14.2 27 11 24.8 11 21 C11 16.5 18 9 18 9 Z" fill="#2563EB"/>' +
+      '<path d="M14 21.5 C14.5 23.5 16.2 24.5 18 24.5" stroke="#FACC15" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="20.5" cy="18.5" r="1.8" fill="#EF4444"/>',
+
+    // BSRM Steels — crimson structural steel beam
+    'BSRM Steels':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>' +
+      '<rect x="10" y="10.5" width="16" height="3.2" rx="1" fill="#991B1B"/>' +
+      '<rect x="16" y="13.5" width="4" height="9" fill="#DC2626"/>' +
+      '<rect x="10" y="22.3" width="16" height="3.2" rx="1" fill="#991B1B"/>',
+
+    // Apex Footwear — charcoal twin mountain peak mark
+    'Apex Footwear':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>' +
+      '<path d="M9.5 24 L16 11 L21 20 L23.5 16 L27 24 Z" fill="#18181B"/>' +
+      '<polygon points="16,11 18.4,15.8 13.6,15.8" fill="#C82027"/>',
+
+    // Meghna Group — teal twin river wave crest
+    'Meghna Group':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1"/>' +
+      '<circle cx="18" cy="18" r="11.5" fill="#0F766E"/>' +
+      '<path d="M10 17 C13 13.5, 16 20.5, 19 17 C21.5 14, 24 18.5, 26 16.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M10.5 21.5 C13.5 18.5, 16.5 24.5, 19.5 21.5 C22 19, 24 22.5, 25.5 21" fill="none" stroke="#CCFBF1" stroke-width="1.8" stroke-linecap="round"/>',
+
+    // Marico — sky-blue radiant sun & arc
+    'Marico Bangladesh':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>' +
+      '<circle cx="18" cy="16" r="5" fill="#0284C7"/>' +
+      '<path d="M10 23.5 C13.5 19.5, 22.5 19.5, 26 23.5" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>',
+
+    // Chaldal — golden amber fresh leaf & basket
+    'Chaldal Limited':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1"/>' +
+      '<path d="M11 16 H25 L23 25 H13 Z" fill="#D97706"/>' +
+      '<path d="M15 16 C15 12, 18 10, 21 11.5 C20 14, 18 15.5, 15 16 Z" fill="#16A34A"/>',
+
+    // Nestle — warm charcoal branch & nest arc
+    'Nestle Bangladesh':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1"/>' +
+      '<path d="M10 21 C12 25.5, 24 25.5, 26 21 Z" fill="#374151"/>' +
+      '<circle cx="15" cy="16.5" r="2.6" fill="#6B7280"/><circle cx="21" cy="16.5" r="2.6" fill="#9CA3AF"/>' +
+      '<line x1="9" y1="21" x2="27" y2="21" stroke="#18181B" stroke-width="1.8" stroke-linecap="round"/>',
+
+    // Standard Chartered — iconic green & blue intertwined S-ribbon
+    'Standard Chartered BD':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>' +
+      '<path d="M13 13 C17 9.5, 23 11, 22 15.5 C21 19, 14 17.5, 13.5 21.5" fill="none" stroke="#0072AA" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M23 22.5 C19 26.5, 13 24.5, 14 20 C15 16.5, 22 18, 22.5 14" fill="none" stroke="#21AA47" stroke-width="3.2" stroke-linecap="round"/>',
+
+    // Olympic Industries — interlocking twin rings emblem
+    'Olympic Industries':
+      '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#FED7AA" stroke-width="1"/>' +
+      '<circle cx="14.5" cy="18" r="5.5" fill="none" stroke="#C82027" stroke-width="2.4"/>' +
+      '<circle cx="21.5" cy="18" r="5.5" fill="none" stroke="#B45309" stroke-width="2.4"/>'
   };
 
   function companyLogoCircle(companyName, size) {
     var s = size || 32;
     var name = companyName || 'Independent';
-    var info = COMPANY_COLOR_MAP[name];
-    if (!info) {
-      var words = name.trim().split(/\s+/);
-      var code = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
-      info = { code: code || 'CO', bg: '#3F3F46', fg: '#FFFFFF' };
+    var inner = COMPANY_LOGO_SVGS[name];
+    if (!inner) {
+      // Crisp corporate building emblem for any custom-entered company
+      inner =
+        '<circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1"/>' +
+        '<rect x="11" y="10" width="9" height="16" rx="1.5" fill="#27272A"/>' +
+        '<rect x="20" y="15" width="5" height="11" rx="1" fill="#C82027"/>' +
+        '<rect x="13" y="12.5" width="2" height="2" fill="#FFFFFF"/><rect x="16" y="12.5" width="2" height="2" fill="#FFFFFF"/>' +
+        '<rect x="13" y="16.5" width="2" height="2" fill="#FFFFFF"/><rect x="16" y="16.5" width="2" height="2" fill="#FFFFFF"/>' +
+        '<rect x="13" y="20.5" width="2" height="2" fill="#FFFFFF"/><rect x="16" y="20.5" width="2" height="2" fill="#FFFFFF"/>';
     }
-    var fontSize = Math.round(s * 0.36);
     return '<span class="entity-circle-avatar" style="width:' + s + 'px;height:' + s + 'px;" title="' + window.SIPCRM.Store.escapeHtml(name) + '">' +
-      '<svg width="' + s + '" height="' + s + '" viewBox="0 0 36 36" aria-hidden="true">' +
-      '  <circle cx="18" cy="18" r="17" fill="' + info.bg + '" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>' +
-      '  <circle cx="18" cy="18" r="14.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="0.9"/>' +
-      '  <text x="18" y="22" text-anchor="middle" fill="' + info.fg + '" font-family="IBM Plex Sans, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="0.02em">' + window.SIPCRM.Store.escapeHtml(info.code) + '</text>' +
-      '</svg>' +
+      '<svg width="' + s + '" height="' + s + '" viewBox="0 0 36 36" aria-hidden="true">' + inner + '</svg>' +
       '</span>';
   }
 

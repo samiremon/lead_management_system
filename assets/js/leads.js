@@ -546,11 +546,11 @@
 
   function exportLeadsCsv(leads, state) {
     var S = window.SIPCRM.Store;
-    var headers = ['Lead ID', 'Investor Name', 'Phone', 'Email', 'City', 'Source', 'Monthly Intent (BDT)', 'Activated Monthly SIP (BDT)', 'Horizon', 'Stage', 'Priority', 'Assigned Rep', 'Last Contacted', 'Next Follow-up', 'TrustLens Alert'];
+    var headers = ['Lead ID', 'Investor Name', 'Designation', 'Company', 'Phone', 'Email', 'City', 'Date Added', 'Source', 'Monthly Intent (BDT)', 'Activated Monthly SIP (BDT)', 'Horizon', 'Stage', 'Priority', 'Assigned Rep', 'Last Contacted', 'Next Follow-up', 'TrustLens Alert'];
     var rows = leads.map(function (l) {
       var rep = S.getRepById(state, l.assignedTo);
       return [
-        l.id, l.name, l.phone, l.email, l.city, l.source,
+        l.id, l.name, l.designation || '', l.company || '', l.phone, l.email, l.city, S.formatDate(l.createdAt), l.source,
         l.monthlyIntent, l.activatedMonthlyAmount || 0, l.horizon, l.stage,
         S.evaluatePriority(l, state).level, rep ? rep.displayName : '',
         l.lastContacted || '', l.nextFollowup || '', l.trustLensAlert

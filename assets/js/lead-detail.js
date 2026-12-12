@@ -54,7 +54,7 @@
       '<div class="lead-detail-header">' +
       '  <div class="lead-detail-top">' +
       '    <div class="flex items-start gap-3">' +
-      UI.companyLogoCircle(lead.company, 44) +
+      UI.companyLogoCircle(lead.company, 48) +
       '      <div>' +
       '        <div class="flex items-center gap-3 flex-wrap">' +
       '          <h1 class="page-title">' + S.escapeHtml(lead.name) + '</h1>' +
@@ -63,7 +63,12 @@
       UI.priorityBadge(lead, state, true) +
       (atRisk ? '<span class="badge badge-danger"><span class="badge-dot"></span>At-Risk</span>' : '') +
       '        </div>' +
-      '        <div class="text-xs text-muted mt-1">Company: <strong class="text-strong">' + S.escapeHtml(lead.company || 'Independent') + '</strong> · ' + S.escapeHtml(lead.city) + '</div>' +
+      '        <div class="text-sm text-strong mt-1 fw-500">' + S.escapeHtml(lead.designation || 'Retail Investor') + ' <span class="text-muted fw-400">at</span> ' + S.escapeHtml(lead.company || 'Independent') + ' <span class="text-muted fw-400">· ' + S.escapeHtml(lead.city) + '</span></div>' +
+      '        <div class="flex items-center gap-4 flex-wrap text-xs text-secondary mt-2">' +
+      '          <span class="flex items-center gap-1">' + UI.icon('mail', 13) + ' ' + S.escapeHtml(lead.email || '—') + '</span>' +
+      '          <span class="flex items-center gap-1 mono">' + UI.icon('phone', 13) + ' ' + S.escapeHtml(lead.phone || '—') + '</span>' +
+      '          <span class="flex items-center gap-1">' + UI.icon('calendar', 13) + ' Added as lead: <strong class="text-strong">' + S.formatDate(lead.createdAt) + '</strong></span>' +
+      '        </div>' +
       '        <p class="text-sm text-secondary mt-2">' + S.escapeHtml(S.getNextRecommendedAction(lead)) + '</p>' +
       '      </div>' +
       '    </div>' +
@@ -80,6 +85,7 @@
       '  </div>' +
 
       '  <div class="lead-detail-meta-strip">' +
+      '    <div class="meta-stat"><span class="meta-stat-label">Date Added as Lead</span><span class="meta-stat-val">' + S.formatDate(lead.createdAt) + '</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Monthly SIP Intent</span><span class="meta-stat-val mono">' + S.formatBDT(lead.monthlyIntent) + '/mo</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Confirmed Activated SIP</span><span class="meta-stat-val mono ' + (lead.activatedMonthlyAmount ? 'text-success' : 'text-muted') + '">' + (lead.activatedMonthlyAmount ? S.formatBDT(lead.activatedMonthlyAmount) + '/mo' : 'Not yet active') + '</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Assigned Representative</span><span class="meta-stat-val flex items-center gap-2">' + (rep ? UI.userAvatarCircle(rep.name, rep.id, 22) + ' ' + S.escapeHtml(rep.displayName) : 'Unassigned') + '</span></div>' +
@@ -182,9 +188,11 @@
       '      <div class="card-header"><h2 class="card-title">Investor profile &amp; SIP interest</h2></div>' +
       '      <div class="card-body">' +
       '        <div class="info-kv-grid">' +
+      '          <div class="info-kv-item"><span class="info-kv-label">Designation</span><span class="info-kv-value">' + S.escapeHtml(lead.designation || 'Retail Investor') + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">Company / Employer</span><span class="info-kv-value flex items-center gap-2">' + UI.companyLogoCircle(lead.company, 22) + ' ' + S.escapeHtml(lead.company || 'Independent') + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">Phone Number</span><span class="info-kv-value mono">' + S.escapeHtml(lead.phone) + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">Email Address</span><span class="info-kv-value">' + S.escapeHtml(lead.email) + '</span></div>' +
+      '          <div class="info-kv-item"><span class="info-kv-label">Date Added as Lead</span><span class="info-kv-value">' + S.formatDateTime(lead.createdAt) + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">City</span><span class="info-kv-value">' + S.escapeHtml(lead.city) + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">Preferred Language</span><span class="info-kv-value">' + S.escapeHtml(lead.language) + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">Intended Monthly SIP</span><span class="info-kv-value mono">' + S.formatBDT(lead.monthlyIntent) + '</span></div>' +

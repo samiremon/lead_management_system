@@ -1580,7 +1580,34 @@
       { name: 'Olympic Industries', code: 'OL', bg: '#7C2D12', fg: '#FFFFFF' }
     ];
 
-    // Hydrate defaults, company associations & journeys onto all 34 leads
+    var DESIGNATIONS = [
+      'Senior Systems Engineer',
+      'Product Manager',
+      'Quality Assurance Lead',
+      'Program Coordinator',
+      'Brand Manager',
+      'Assistant Vice President',
+      'Network Operations Lead',
+      'Supply Chain Manager',
+      'Industrial Engineer',
+      'Territory Business Manager',
+      'Relationship Manager',
+      'Finance Controller',
+      'Operations Lead',
+      'Growth Marketing Specialist',
+      'Senior Pharmacist',
+      'Regional Sales Manager',
+      'Structural Project Engineer',
+      'Merchandising Manager',
+      'Commercial Executive',
+      'Trade Marketing Manager',
+      'Category Operations Lead',
+      'HR Business Partner',
+      'Credit Risk Analyst',
+      'Production Supervisor'
+    ];
+
+    // Hydrate defaults, company associations, designations & journeys onto all 34 leads
     var leads = rawLeads.map(function (l, idx) {
       var uMap = l.understandingMap || {
         how_sip_works: { state: l.journeyCompleted >= 3 ? 'verified' : 'not_discussed', updatedAt: l.lastContacted ? l.lastContacted.slice(0, 10) : null, note: '' },
@@ -1595,8 +1622,10 @@
 
       var rep = users.find(function (u) { return u.id === l.assignedTo; });
       var comp = COMPANIES[idx % COMPANIES.length];
+      var desig = DESIGNATIONS[idx % DESIGNATIONS.length];
       return Object.assign({
         company: comp.name,
+        designation: desig,
         failedAttempts: 0,
         paymentFailureEvent: false,
         escalated: false,
@@ -2376,7 +2405,7 @@
     };
 
     return {
-      version: 3,
+      version: 4,
       activeRole: 'admin',
       activeUserId: 'USR-01',
       leadsViewMode: 'table',

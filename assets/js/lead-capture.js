@@ -38,6 +38,7 @@
       '    <div class="form-group"><label class="form-label" for="lc-company">Company / Employer</label><input class="form-input" id="lc-company" list="bd-companies-list" placeholder="e.g., Grameenphone, bKash, Square Pharma" value="' + S.escapeHtml(p.company || '') + '"><datalist id="bd-companies-list">' +
       (state.companies || []).map(function (c) { return '<option value="' + S.escapeHtml(c.name) + '"></option>'; }).join('') +
       '    </datalist></div>' +
+      '    <div class="form-group"><label class="form-label" for="lc-designation">Designation / Role</label><input class="form-input" id="lc-designation" placeholder="e.g., Senior Engineer, Manager" value="' + S.escapeHtml(p.designation || '') + '"></div>' +
       '    <div class="form-group"><label class="form-label" for="lc-phone">Phone Number (BD) <span class="form-required">*</span></label><input class="form-input mono" id="lc-phone" required placeholder="+8801712345678 or 01712345678" value="' + S.escapeHtml(p.phone || '') + '"><span class="form-error" id="err-lc-phone"></span></div>' +
       '    <div class="form-group"><label class="form-label" for="lc-email">Email Address <span class="form-required">*</span></label><input class="form-input" id="lc-email" type="email" required placeholder="investor@example.com" value="' + S.escapeHtml(p.email || '') + '"><span class="form-error" id="err-lc-email"></span></div>' +
       '    <div class="form-group"><label class="form-label" for="lc-city">City</label><select class="form-select" id="lc-city"><option>Dhaka</option><option>Chattogram</option><option>Sylhet</option><option>Rajshahi</option><option>Khulna</option><option>Gazipur</option><option>Narayanganj</option><option>Cumilla</option><option>Bogura</option></select></div>' +
@@ -167,6 +168,7 @@
           var created = S.createLead({
             name: nameVal,
             company: dialog.querySelector('#lc-company').value.trim() || 'Independent / Self-Employed',
+            designation: dialog.querySelector('#lc-designation').value.trim() || 'Retail Investor',
             phone: phoneVal,
             email: emailVal,
             city: dialog.querySelector('#lc-city').value,
