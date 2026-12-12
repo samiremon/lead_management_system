@@ -280,7 +280,7 @@
         dimensions: '800 × 500 px',
         usageCount: 3,
         status: 'Approved',
-        dataUrl: buildSvgPosterDataUri('Grow Wealth Consistently', 'Monthly SIP built for long-term financial goals', 'Illustrative · Systematic SIP', 'Campaign A · Wealth Creation', '#142B4A', '#0D9488')
+        dataUrl: buildSvgPosterDataUri('Grow Wealth Consistently', 'Monthly SIP built for long-term financial goals', 'Illustrative · Systematic SIP', 'Campaign A · Wealth Creation', '#18181B', '#C82027')
       },
       {
         id: 'PST-02',
@@ -291,7 +291,7 @@
         dimensions: '800 × 500 px',
         usageCount: 2,
         status: 'Approved',
-        dataUrl: buildSvgPosterDataUri('Build a Monthly Habit', 'Automate your savings into disciplined investing', 'Scheduled Auto-Debit', 'Campaign B · Monthly Investment', '#10243D', '#0D9488')
+        dataUrl: buildSvgPosterDataUri('Build a Monthly Habit', 'Automate your savings into disciplined investing', 'Scheduled Auto-Debit', 'Campaign B · Monthly Investment', '#8F1419', '#FFFFFF')
       },
       {
         id: 'PST-03',
@@ -302,7 +302,7 @@
         dimensions: '800 × 500 px',
         usageCount: 2,
         status: 'In Review',
-        dataUrl: buildSvgPosterDataUri('Start Your SIP Journey', 'Simple steps for first-time retail investors', 'Step-by-step Onboarding', 'Campaign C · Start Small', '#1B3960', '#16A34A')
+        dataUrl: buildSvgPosterDataUri('Start Your SIP Journey', 'Simple steps for first-time retail investors', 'Step-by-step Onboarding', 'Campaign C · Start Small', '#27272A', '#C82027')
       },
       {
         id: 'PST-04',
@@ -313,7 +313,7 @@
         dimensions: '800 × 500 px',
         usageCount: 1,
         status: 'Approved',
-        dataUrl: buildSvgPosterDataUri('Complete KYC in 3 Steps', 'NID, photo, and bank details ready for verification', 'Guided Document Checklist', 'Onboarding Support Visual', '#1E293B', '#D97706')
+        dataUrl: buildSvgPosterDataUri('Complete KYC in 3 Steps', 'NID, photo, and bank details ready for verification', 'Guided Document Checklist', 'Onboarding Support Visual', '#1F2937', '#D97706')
       },
       {
         id: 'PST-05',
@@ -324,7 +324,7 @@
         dimensions: '800 × 500 px',
         usageCount: 1,
         status: 'Approved',
-        dataUrl: buildSvgPosterDataUri('How Rupee-Cost Averaging Works', 'Investing steadily across market ups and downs', 'Educational Guide · Non-Guaranteed', 'TrustLens Education Series', '#0F2A3F', '#0D9488')
+        dataUrl: buildSvgPosterDataUri('How Unit Averaging Works', 'Investing steadily across market ups and downs', 'Educational Guide · Non-Guaranteed', 'TrustLens Education Series', '#18181B', '#16A34A')
       },
       {
         id: 'PST-06',
@@ -335,7 +335,7 @@
         dimensions: '800 × 500 px',
         usageCount: 1,
         status: 'Draft',
-        dataUrl: buildSvgPosterDataUri('Set Up Your Bank Mandate', 'Seamless monthly debit after KYC verification', 'BEFTN / Standing Instruction', 'Activation Support Visual', '#162A45', '#0D9488')
+        dataUrl: buildSvgPosterDataUri('Set Up Your Bank Mandate', 'Seamless monthly debit after KYC verification', 'BEFTN / Standing Instruction', 'Activation Support Visual', '#27272A', '#C82027')
       }
     ];
 
@@ -348,8 +348,8 @@
         heroHeading: 'Build long-term wealth through disciplined monthly investing',
         subheading: 'Start a structured Systematic Investment Plan tailored to your monthly budget and long-term horizon.',
         ctaText: 'Request SIP Consultation',
-        themeColor: '#142B4A',
-        accentColor: '#0D9488',
+        themeColor: '#C82027',
+        accentColor: '#18181B',
         campaignId: 'CMP-01',
         source: 'Website Landing Page',
         posterId: 'PST-01',
@@ -370,8 +370,8 @@
         heroHeading: 'Make monthly investing an effortless financial habit',
         subheading: 'Contribute a fixed amount each month instead of trying to time the market.',
         ctaText: 'Speak With an SIP Advisor',
-        themeColor: '#10243D',
-        accentColor: '#0D9488',
+        themeColor: '#18181B',
+        accentColor: '#C82027',
         campaignId: 'CMP-02',
         source: 'Website Landing Page',
         posterId: 'PST-02',
@@ -391,8 +391,8 @@
         heroHeading: 'Start your investment journey with clear, transparent guidance',
         subheading: 'Designed for first-time retail investors who want plain-language answers before investing.',
         ctaText: 'Book a Free Guidance Call',
-        themeColor: '#1B3960',
-        accentColor: '#0D9488',
+        themeColor: '#A9191F',
+        accentColor: '#18181B',
         campaignId: 'CMP-03',
         source: 'Website Landing Page',
         posterId: 'PST-03',
@@ -2338,8 +2338,8 @@
         quietHours: '9:00 PM - 9:00 AM BST'
       },
       landingPageDefaults: {
-        defaultThemeColor: '#142B4A',
-        defaultAccentColor: '#0D9488',
+        defaultThemeColor: '#C82027',
+        defaultAccentColor: '#18181B',
         mandatoryRiskDisclosure: true,
         requireConsentCheckbox: true
       }

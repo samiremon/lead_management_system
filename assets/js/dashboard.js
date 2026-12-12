@@ -96,8 +96,8 @@
     return {
       labels: labels,
       series: [
-        { name: 'New leads', values: newSeries, color: '#142B4A', dashed: false },
-        { name: 'Qualified leads', values: qualSeries, color: '#0D9488', dashed: true }
+        { name: 'New leads', values: newSeries, color: '#C82027', dashed: false },
+        { name: 'Qualified leads', values: qualSeries, color: '#18181B', dashed: true }
       ]
     };
   }
@@ -130,16 +130,16 @@
         '</div>';
     }).join('');
 
-    // Lead source donut
+    // Lead source donut (IDLC Crimson + Charcoal + Emerald + refined neutral steps)
     var sourceColors = {
-      'Website Landing Page': '#142B4A',
-      'Facebook': '#0D9488',
-      'Referral': '#16A34A',
-      'Email Campaign': '#2563EB',
+      'Website Landing Page': '#C82027',
+      'Facebook': '#18181B',
+      'Referral': '#15803D',
+      'Email Campaign': '#52525B',
       'Walk-in': '#D97706',
-      'Partner': '#475569',
-      'Manual Entry': '#94A3B8',
-      'Phone Inquiry': '#64748B'
+      'Partner': '#71717A',
+      'Manual Entry': '#A1A1AA',
+      'Phone Inquiry': '#D4D4D8'
     };
     var sourceCounts = {};
     m.scopedLeads.forEach(function (l) {
@@ -206,11 +206,11 @@
       { label: 'Today', values: [4, 2, 2, state.tasks.filter(function (t) { return t.status === 'Completed'; }).length, openOverdueCount] }
     ];
     var actSeries = [
-      { name: 'Calls', color: '#142B4A' },
-      { name: 'Emails', color: '#2563EB' },
-      { name: 'Meetings', color: '#64748B' },
-      { name: 'Completed', color: '#0D9488' },
-      { name: 'Overdue', color: '#DC2626' }
+      { name: 'Calls', color: '#18181B' },
+      { name: 'Emails', color: '#52525B' },
+      { name: 'Meetings', color: '#A1A1AA' },
+      { name: 'Completed', color: '#15803D' },
+      { name: 'Overdue', color: '#C82027' }
     ];
 
     // Actionable sections
@@ -278,8 +278,8 @@
       '    </div>' +
       '    <div class="card-body">' +
       '      <div class="chart-legend mb-3">' +
-      '        <span class="legend-item"><span class="legend-swatch" style="background:#142B4A"></span>New leads</span>' +
-      '        <span class="legend-item"><span class="legend-swatch" style="background:#0D9488"></span>Qualified leads (dashed)</span>' +
+      '        <span class="legend-item"><span class="legend-swatch" style="background:#C82027"></span>New leads</span>' +
+      '        <span class="legend-item"><span class="legend-swatch" style="background:#18181B"></span>Qualified leads (dashed)</span>' +
       '      </div>' +
       UI.renderLineChart({ labels: trendData.labels, series: trendData.series, height: 225 }) +
       '    </div>' +
@@ -452,6 +452,14 @@
         if (e.target.closest('[data-explain-priority]')) return;
         window.SIPCRM.App.navigate(el.getAttribute('data-dash-route'), el.getAttribute('data-dash-param'));
       };
+      if (el.getAttribute('role') === 'button') {
+        el.onkeydown = function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            window.SIPCRM.App.navigate(el.getAttribute('data-dash-route'), el.getAttribute('data-dash-param'));
+          }
+        };
+      }
     });
 
     container.querySelector('#dash-add-lead').onclick = function () {

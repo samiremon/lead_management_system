@@ -50,12 +50,12 @@
 }
 
 .btn-accent {
-  background: var(--color-accent);
+  background: var(--color-success-ink);
   color: #FFFFFF;
 }
 
 .btn-accent:hover:not(:disabled) {
-  background: var(--color-accent-hover);
+  background: #166534;
 }
 
 .btn-secondary {
@@ -65,8 +65,9 @@
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--color-surface-raised);
-  border-color: #B8C4D4;
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
+  color: var(--color-navy);
 }
 
 .btn-ghost {
@@ -184,18 +185,18 @@
 .badge-neutral .badge-dot { background: var(--color-text-muted); }
 
 .badge-navy {
-  background: var(--color-navy-soft);
-  color: var(--color-navy);
-  border-color: #D2DCE8;
+  background: #F4F4F5;
+  color: #27272A;
+  border-color: #D4D4D8;
 }
-.badge-navy .badge-dot { background: var(--color-navy); }
+.badge-navy .badge-dot { background: #3F3F46; }
 
 .badge-teal {
   background: var(--color-accent-soft);
-  color: var(--color-accent-ink);
+  color: var(--color-navy);
   border-color: var(--color-accent-border);
 }
-.badge-teal .badge-dot { background: var(--color-accent); }
+.badge-teal .badge-dot { background: var(--color-navy); }
 
 .badge-success {
   background: var(--color-success-bg);
@@ -252,10 +253,11 @@
   height: 30px;
   padding: 0 12px;
   border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-text-secondary);
-  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
 }
 
 .segmented-btn:hover {
@@ -264,8 +266,9 @@
 
 .segmented-btn.active {
   background: var(--color-surface);
-  color: var(--color-text-strong);
+  color: var(--color-navy);
   box-shadow: var(--shadow-xs);
+  border: 1px solid var(--color-accent-border);
 }
 
 /* ---------- Tabs ---------- */
@@ -377,8 +380,8 @@
 .form-select:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+  border-color: var(--color-navy);
+  box-shadow: 0 0 0 3px rgba(200, 32, 39, 0.12);
 }
 
 .form-input.is-error,
@@ -785,8 +788,8 @@
 }
 
 .rail-step.completed {
-  border-color: var(--color-accent-border);
-  background: var(--color-accent-soft);
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
 }
 
 .rail-step.current-ok {
@@ -825,7 +828,7 @@
   background: #CBD5E1;
 }
 
-.rail-step.completed .rail-health-dot { background: var(--color-accent); }
+.rail-step.completed .rail-health-dot { background: var(--color-success); }
 .rail-step.current-ok .rail-health-dot { background: var(--color-success); }
 .rail-step.current-warn .rail-health-dot { background: var(--color-warning); }
 .rail-step.current-overdue .rail-health-dot { background: var(--color-danger); }
@@ -889,11 +892,12 @@
 .progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--color-accent);
+  background: var(--color-success);
   transition: width var(--dur-mid) var(--ease-standard);
 }
 
-.progress-fill.navy { background: var(--color-navy); }
+.progress-fill.navy { background: var(--color-charcoal); }
+.progress-fill.crimson { background: var(--color-navy); }
 .progress-fill.success { background: var(--color-success); }
 .progress-fill.warning { background: var(--color-warning); }
 .progress-fill.danger { background: var(--color-danger); }

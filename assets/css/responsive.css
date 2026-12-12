@@ -57,6 +57,10 @@
 }
 
 @media (max-width: 960px) {
+  .page-header {
+    flex-wrap: wrap;
+  }
+
   .sidebar {
     transform: translateX(-100%);
     width: var(--sidebar-width) !important;
@@ -80,7 +84,7 @@
   }
 
   .topbar-center {
-    display: none;
+    max-width: 240px;
   }
 
   .kpi-grid-8 {
@@ -97,6 +101,14 @@
 }
 
 @media (max-width: 640px) {
+  .topbar-center {
+    display: none;
+  }
+
+  .topbar-back-label {
+    display: none;
+  }
+
   .main-content {
     padding: var(--space-4);
   }

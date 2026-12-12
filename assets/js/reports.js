@@ -173,7 +173,7 @@
     if (id === 'source' || id === 'acquisition') {
       var counts = {};
       leads.forEach(function (l) { counts[l.source] = (counts[l.source] || 0) + 1; });
-      var palette = ['#142B4A', '#0D9488', '#16A34A', '#2563EB', '#D97706', '#475569', '#94A3B8'];
+      var palette = ['#C82027', '#18181B', '#15803D', '#52525B', '#D97706', '#71717A', '#A1A1AA'];
       var segs = Object.keys(counts).map(function (src, i) { return { label: src, value: counts[src], color: palette[i % palette.length] }; });
       var rows = Object.keys(counts).map(function (src) {
         var sl = leads.filter(function (l) { return l.source === src; });

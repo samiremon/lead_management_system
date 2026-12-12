@@ -11,6 +11,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -79,6 +81,11 @@ ul, ol {
 img, svg {
   display: block;
   max-width: 100%;
+}
+
+/* Guarantee HTML hidden attribute overrides flex/grid components */
+[hidden] {
+  display: none !important;
 }
 
 /* Tabular numbers everywhere financial or count figures appear */

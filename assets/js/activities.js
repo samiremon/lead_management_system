@@ -8,8 +8,9 @@
 
   var typeFilter = '';
   var searchFilter = '';
+  var actDebounce = null;
 
-  function render(container) {
+  function render(container, restoreFocus, caretPos) {
     var state = window.SIPCRM.Store.getState();
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
@@ -72,9 +73,22 @@
       '</div>';
 
     container.querySelector('#act-type').onchange = function (e) { typeFilter = e.target.value; render(container); };
-    container.querySelector('#act-search').onkeydown = function (e) {
-      if (e.key === 'Enter') { searchFilter = e.target.value; render(container); }
-    };
+    var actSearchEl = container.querySelector('#act-search');
+    if (actSearchEl) {
+      if (restoreFocus) {
+        actSearchEl.focus();
+        var pos = typeof caretPos === 'number' ? caretPos : actSearchEl.value.length;
+        try { actSearchEl.setSelectionRange(pos, pos); } catch (e) {}
+      }
+      actSearchEl.addEventListener('input', function () {
+        var cPos = actSearchEl.selectionStart;
+        searchFilter = actSearchEl.value;
+        clearTimeout(actDebounce);
+        actDebounce = setTimeout(function () {
+          render(container, true, cPos);
+        }, 180);
+      });
+    }
     container.querySelector('#act-clear').onclick = function () { typeFilter = ''; searchFilter = ''; render(container); };
     container.querySelectorAll('[data-open-act-lead]').forEach(function (b) {
       b.onclick = function () { window.SIPCRM.App.navigate('lead-detail', b.getAttribute('data-open-act-lead')); };

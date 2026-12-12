@@ -22,7 +22,7 @@
       var isClosed = stage === 'Active SIP' || stage === 'Lost' || stage === 'Not Interested';
       var dotColor = stage === 'Active SIP'
         ? 'var(--color-success)'
-        : (stage === 'Lost' ? 'var(--color-danger)' : (stage.indexOf('Pending') !== -1 ? 'var(--color-warning)' : 'var(--color-navy)'));
+        : (stage === 'Lost' ? 'var(--color-danger)' : (stage.indexOf('Pending') !== -1 ? 'var(--color-warning)' : 'var(--color-charcoal)'));
 
       var cardsHtml = colLeads.length ? colLeads.map(function (l) {
         var rep = S.getRepById(state, l.assignedTo);
@@ -60,11 +60,22 @@
     }).join('');
 
     mountEl.innerHTML =
-      '<div class="notice-banner mb-3">' +
-      UI.icon('info', 16) +
-      '<span class="text-xs">Drag cards between columns to update lead stages. Moving directly to Active SIP or Lost requires confirmation to protect onboarding integrity.</span>' +
+      '<div class="pipeline-controls-bar">' +
+      '  <span class="text-xs text-secondary">Drag cards between stages to update lead progress. Moving directly to Active SIP or Lost prompts for confirmation.</span>' +
+      '  <div class="flex items-center gap-2">' +
+      '    <button type="button" class="btn btn-secondary btn-sm" id="pipe-scroll-left" aria-label="Scroll stages left">' + UI.icon('chevronLeft', 14) + ' Earlier Stages</button>' +
+      '    <button type="button" class="btn btn-secondary btn-sm" id="pipe-scroll-right" aria-label="Scroll stages right">Later Stages ' + UI.icon('chevronRight', 14) + '</button>' +
+      '  </div>' +
       '</div>' +
-      '<div class="pipeline-board">' + colsHtml + '</div>';
+      '<div class="pipeline-board" id="pipeline-board-scroll">' + colsHtml + '</div>';
+
+    var boardEl = mountEl.querySelector('#pipeline-board-scroll');
+    mountEl.querySelector('#pipe-scroll-left').onclick = function () {
+      if (boardEl) boardEl.scrollBy({ left: -560, behavior: 'smooth' });
+    };
+    mountEl.querySelector('#pipe-scroll-right').onclick = function () {
+      if (boardEl) boardEl.scrollBy({ left: 560, behavior: 'smooth' });
+    };
 
     // Bind card open & drag events
     mountEl.querySelectorAll('[data-pipe-open]').forEach(function (btn) {

@@ -1,6 +1,8 @@
 /* ==========================================================================
    Module 2 — Lead Management Table & Shared Table/Pipeline View Switch
-   Same filtered dataset powers both Table View and Pipeline Kanban View.
+   - Fixed, left-anchored [ Table View ] [ Pipeline View ] toggle (0px shift).
+   - Compact filter row + expandable "More Filters" keeps content above fold.
+   - Live debounced search preserving focus & caret position.
    ========================================================================== */
 
 (function () {
@@ -20,10 +22,12 @@
     campaign: ''
   };
 
+  var showMoreFilters = false;
   var sortState = { key: 'createdAt', dir: 'desc' };
   var currentPage = 1;
   var pageSize = 10;
   var selectedIds = {};
+  var searchDebounceTimer = null;
   var visibleColumns = {
     id: true,
     phone: true,
@@ -38,6 +42,15 @@
     nextFollowup: true,
     trustLensAlert: true
   };
+
+  function countExtraActiveFilters() {
+    var keys = ['dateRange', 'followupStatus', 'intentRange', 'atRisk', 'campaign'];
+    return keys.filter(function (k) { return Boolean(filterState[k]); }).length;
+  }
+
+  function countAllActiveFilters() {
+    return Object.keys(filterState).filter(function (k) { return Boolean(filterState[k]); }).length;
+  }
 
   function getFilteredLeads(state, scope) {
     var S = window.SIPCRM.Store;
@@ -59,26 +72,15 @@
       });
     }
 
-    if (filterState.stage) {
-      list = list.filter(function (l) { return l.stage === filterState.stage; });
-    }
-    if (filterState.priority) {
-      list = list.filter(function (l) { return S.evaluatePriority(l, state).level === filterState.priority; });
-    }
-    if (filterState.source) {
-      list = list.filter(function (l) { return l.source === filterState.source; });
-    }
-    if (filterState.rep) {
-      list = list.filter(function (l) { return l.assignedTo === filterState.rep; });
-    }
-    if (filterState.campaign) {
-      list = list.filter(function (l) { return l.campaignId === filterState.campaign; });
-    }
-    if (filterState.atRisk === 'yes') {
-      list = list.filter(function (l) { return S.isLeadAtRisk(l, state); });
-    } else if (filterState.atRisk === 'no') {
-      list = list.filter(function (l) { return !S.isLeadAtRisk(l, state); });
-    }
+    if (filterState.stage) list = list.filter(function (l) { return l.stage === filterState.stage; });
+    if (filterState.priority) list = list.filter(function (l) { return S.evaluatePriority(l, state).level === filterState.priority; });
+    if (filterState.source) list = list.filter(function (l) { return l.source === filterState.source; });
+    if (filterState.rep) list = list.filter(function (l) { return l.assignedTo === filterState.rep; });
+    if (filterState.campaign) list = list.filter(function (l) { return l.campaignId === filterState.campaign; });
+
+    if (filterState.atRisk === 'yes') list = list.filter(function (l) { return S.isLeadAtRisk(l, state); });
+    else if (filterState.atRisk === 'no') list = list.filter(function (l) { return !S.isLeadAtRisk(l, state); });
+
     if (filterState.followupStatus === 'overdue') {
       list = list.filter(function (l) { return l.nextFollowup && l.nextFollowup < today && l.stage !== 'Active SIP'; });
     } else if (filterState.followupStatus === 'today') {
@@ -86,27 +88,22 @@
     } else if (filterState.followupStatus === 'upcoming') {
       list = list.filter(function (l) { return l.nextFollowup && l.nextFollowup > today; });
     }
-    if (filterState.intentRange === 'under5k') {
-      list = list.filter(function (l) { return l.monthlyIntent <= 5000; });
-    } else if (filterState.intentRange === '5k_15k') {
-      list = list.filter(function (l) { return l.monthlyIntent > 5000 && l.monthlyIntent <= 15000; });
-    } else if (filterState.intentRange === 'above15k') {
-      list = list.filter(function (l) { return l.monthlyIntent > 15000; });
-    }
+
+    if (filterState.intentRange === 'under5k') list = list.filter(function (l) { return l.monthlyIntent <= 5000; });
+    else if (filterState.intentRange === '5k_15k') list = list.filter(function (l) { return l.monthlyIntent > 5000 && l.monthlyIntent <= 15000; });
+    else if (filterState.intentRange === 'above15k') list = list.filter(function (l) { return l.monthlyIntent > 15000; });
+
     if (filterState.dateRange) {
       var days = Number(filterState.dateRange);
       var cutoff = Date.now() - days * 86400000;
       list = list.filter(function (l) { return new Date(l.createdAt).getTime() >= cutoff; });
     }
 
-    // Sort
     list.sort(function (a, b) {
       var dir = sortState.dir === 'asc' ? 1 : -1;
       var k = sortState.key;
       if (k === 'monthlyIntent') return (a.monthlyIntent - b.monthlyIntent) * dir;
-      if (k === 'priority') {
-        return (S.evaluatePriority(a, state).score - S.evaluatePriority(b, state).score) * dir;
-      }
+      if (k === 'priority') return (S.evaluatePriority(a, state).score - S.evaluatePriority(b, state).score) * dir;
       if (k === 'name' || k === 'id' || k === 'stage' || k === 'source') {
         return String(a[k] || '').localeCompare(String(b[k] || '')) * dir;
       }
@@ -124,8 +121,9 @@
     var UI = window.SIPCRM.UI;
     var options = opts || {};
     var scope = options.scope || 'all';
+    var restoreSearchFocus = Boolean(options.restoreSearchFocus);
+    var savedCaret = options.caretPos;
 
-    // Respect persisted view mode unless Pipeline sidebar item explicitly opened it
     var viewMode = options.preferredView || state.leadsViewMode || 'table';
     if (options.preferredView) {
       state.leadsViewMode = options.preferredView;
@@ -135,14 +133,12 @@
     var filtered = getFilteredLeads(state, scope);
     var reps = state.users.filter(function (u) { return u.role === 'sales_rep'; });
     var selectedCount = Object.keys(selectedIds).filter(function (k) { return selectedIds[k]; }).length;
+    var extraActive = countExtraActiveFilters();
+    var allActive = countAllActiveFilters();
 
-    var headingTitle = viewMode === 'pipeline'
-      ? 'Sales Pipeline'
-      : (scope === 'mine' ? 'My Leads' : 'All Leads');
-
-    var headingSub = viewMode === 'pipeline'
-      ? 'Drag investor cards across stages — changes immediately sync with the shared table, milestones, and KPIs'
-      : 'Filter, prioritize, assign, and export retail SIP investor leads';
+    // Fixed consistent title/subtitle height across both Table and Pipeline views (zero vertical/horizontal jump!)
+    var headingTitle = scope === 'mine' ? 'My Leads' : (viewMode === 'pipeline' ? 'Sales Pipeline' : 'All Leads');
+    var headingSub = 'Manage retail SIP investor leads across the same shared dataset in Table or Pipeline view';
 
     var html =
       '<div class="page-header">' +
@@ -151,16 +147,28 @@
       '    <p class="page-subtitle">' + headingSub + '</p>' +
       '  </div>' +
       '  <div class="page-actions">' +
-      '    <div class="segmented-control" role="group" aria-label="Lead view mode">' +
-      '      <button type="button" class="segmented-btn ' + (viewMode === 'table' ? 'active' : '') + '" id="switch-table-view">' + UI.icon('table', 15) + ' Table View</button>' +
-      '      <button type="button" class="segmented-btn ' + (viewMode === 'pipeline' ? 'active' : '') + '" id="switch-pipeline-view">' + UI.icon('kanban', 15) + ' Pipeline View</button>' +
-      '    </div>' +
       '    <button type="button" class="btn btn-secondary" id="leads-export-csv">' + UI.icon('download', 15) + ' Export CSV</button>' +
       '    <button type="button" class="btn btn-primary" id="leads-add-btn">' + UI.icon('plus', 15) + ' Add Lead</button>' +
       '  </div>' +
       '</div>' +
 
-      /* Shared Filters Bar (preserved seamlessly between Table and Pipeline views) */
+      /* Locked, Left-Anchored View Switcher Bar — 0.0px movement when toggling Table <-> Pipeline */
+      '<div class="view-mode-bar">' +
+      '  <div class="flex items-center gap-3 flex-wrap">' +
+      '    <div class="segmented-control" role="group" aria-label="Lead view mode">' +
+      '      <button type="button" class="segmented-btn ' + (viewMode === 'table' ? 'active' : '') + '" id="switch-table-view">' + UI.icon('table', 15) + ' Table View</button>' +
+      '      <button type="button" class="segmented-btn ' + (viewMode === 'pipeline' ? 'active' : '') + '" id="switch-pipeline-view">' + UI.icon('kanban', 15) + ' Pipeline View</button>' +
+      '    </div>' +
+      '    <span class="text-xs text-muted">Showing <strong class="num text-strong">' + filtered.length + '</strong> investor lead(s)</span>' +
+      '  </div>' +
+      '  <div class="flex items-center gap-2">' +
+      (viewMode === 'table' ? '<div class="popover-anchor"><button type="button" class="btn btn-secondary btn-sm" id="col-picker-btn">' + UI.icon('columns', 14) + ' Columns</button><div id="col-picker-menu" class="column-picker-menu" hidden></div></div>' : '') +
+      '    <button type="button" class="btn btn-secondary btn-sm" id="toggle-more-filters">' + UI.icon('filter', 14) + ' More Filters' + (extraActive > 0 ? ' (' + extraActive + ')' : '') + '</button>' +
+      (allActive > 0 ? '<button type="button" class="btn btn-ghost btn-sm" id="flt-clear-btn">Clear (' + allActive + ')</button>' : '') +
+      '  </div>' +
+      '</div>' +
+
+      /* Compact Shared Filters Bar (preserved seamlessly between Table and Pipeline views) */
       '<div class="filters-panel">' +
       '  <div class="filters-grid">' +
       '    <div class="form-group"><label class="form-label" for="flt-search">Search</label><input class="form-input" id="flt-search" placeholder="Name, ID, phone, email" value="' + S.escapeHtml(filterState.search) + '"></div>' +
@@ -184,24 +192,20 @@
         return '<option value="' + r.id + '" ' + (filterState.rep === r.id ? 'selected' : '') + '>' + S.escapeHtml(r.code) + '</option>';
       }).join('') +
       '    </select></div>' +
+      '  </div>' +
 
-      '    <div class="form-group"><label class="form-label" for="flt-date">Date Created</label><select class="form-select" id="flt-date"><option value="">Any time</option><option value="7" ' + (filterState.dateRange === '7' ? 'selected' : '') + '>Last 7 days</option><option value="14" ' + (filterState.dateRange === '14' ? 'selected' : '') + '>Last 14 days</option><option value="30" ' + (filterState.dateRange === '30' ? 'selected' : '') + '>Last 30 days</option></select></div>' +
-      '    <div class="form-group"><label class="form-label" for="flt-fu">Follow-up Status</label><select class="form-select" id="flt-fu"><option value="">All</option><option value="overdue" ' + (filterState.followupStatus === 'overdue' ? 'selected' : '') + '>Overdue</option><option value="today" ' + (filterState.followupStatus === 'today' ? 'selected' : '') + '>Due Today</option><option value="upcoming" ' + (filterState.followupStatus === 'upcoming' ? 'selected' : '') + '>Upcoming</option></select></div>' +
-      '    <div class="form-group"><label class="form-label" for="flt-intent">Monthly Intent</label><select class="form-select" id="flt-intent"><option value="">Any amount</option><option value="under5k" ' + (filterState.intentRange === 'under5k' ? 'selected' : '') + '>Up to ৳5,000</option><option value="5k_15k" ' + (filterState.intentRange === '5k_15k' ? 'selected' : '') + '>৳5,001 – ৳15,000</option><option value="above15k" ' + (filterState.intentRange === 'above15k' ? 'selected' : '') + '>Above ৳15,000</option></select></div>' +
-      '    <div class="form-group"><label class="form-label" for="flt-risk">At-Risk Status</label><select class="form-select" id="flt-risk"><option value="">All</option><option value="yes" ' + (filterState.atRisk === 'yes' ? 'selected' : '') + '>At-Risk Only</option><option value="no" ' + (filterState.atRisk === 'no' ? 'selected' : '') + '>On Track</option></select></div>' +
-      '    <div class="form-group"><label class="form-label" for="flt-campaign">Campaign</label><select class="form-select" id="flt-campaign"><option value="">All campaigns</option>' +
-      state.campaigns.map(function (c) {
-        return '<option value="' + c.id + '" ' + (filterState.campaign === c.id ? 'selected' : '') + '>' + S.escapeHtml(c.name) + '</option>';
-      }).join('') +
-      '    </select></div>' +
-      '  </div>' +
-      '  <div class="flex items-center justify-between mt-3 pt-2" style="border-top:1px solid var(--color-border);">' +
-      '    <span class="text-xs text-muted">Showing <strong class="num text-strong">' + filtered.length + '</strong> matching investor lead(s)</span>' +
-      '    <div class="flex items-center gap-2">' +
-      (viewMode === 'table' ? '<div class="popover-anchor"><button type="button" class="btn btn-ghost btn-sm" id="col-picker-btn">' + UI.icon('columns', 14) + ' Columns</button><div id="col-picker-menu" class="column-picker-menu" hidden></div></div>' : '') +
-      '      <button type="button" class="btn btn-ghost btn-sm" id="flt-clear-btn">Clear filters</button>' +
-      '    </div>' +
-      '  </div>' +
+      (showMoreFilters || extraActive > 0 ?
+        '  <div class="filters-grid mt-3 pt-3" style="border-top:1px solid var(--color-border);">' +
+        '    <div class="form-group"><label class="form-label" for="flt-date">Date Created</label><select class="form-select" id="flt-date"><option value="">Any time</option><option value="7" ' + (filterState.dateRange === '7' ? 'selected' : '') + '>Last 7 days</option><option value="14" ' + (filterState.dateRange === '14' ? 'selected' : '') + '>Last 14 days</option><option value="30" ' + (filterState.dateRange === '30' ? 'selected' : '') + '>Last 30 days</option></select></div>' +
+        '    <div class="form-group"><label class="form-label" for="flt-fu">Follow-up Status</label><select class="form-select" id="flt-fu"><option value="">All</option><option value="overdue" ' + (filterState.followupStatus === 'overdue' ? 'selected' : '') + '>Overdue</option><option value="today" ' + (filterState.followupStatus === 'today' ? 'selected' : '') + '>Due Today</option><option value="upcoming" ' + (filterState.followupStatus === 'upcoming' ? 'selected' : '') + '>Upcoming</option></select></div>' +
+        '    <div class="form-group"><label class="form-label" for="flt-intent">Monthly Intent</label><select class="form-select" id="flt-intent"><option value="">Any amount</option><option value="under5k" ' + (filterState.intentRange === 'under5k' ? 'selected' : '') + '>Up to ৳5,000</option><option value="5k_15k" ' + (filterState.intentRange === '5k_15k' ? 'selected' : '') + '>৳5,001 – ৳15,000</option><option value="above15k" ' + (filterState.intentRange === 'above15k' ? 'selected' : '') + '>Above ৳15,000</option></select></div>' +
+        '    <div class="form-group"><label class="form-label" for="flt-risk">At-Risk Status</label><select class="form-select" id="flt-risk"><option value="">All</option><option value="yes" ' + (filterState.atRisk === 'yes' ? 'selected' : '') + '>At-Risk Only</option><option value="no" ' + (filterState.atRisk === 'no' ? 'selected' : '') + '>On Track</option></select></div>' +
+        '    <div class="form-group"><label class="form-label" for="flt-campaign">Campaign</label><select class="form-select" id="flt-campaign"><option value="">All campaigns</option>' +
+        state.campaigns.map(function (c) {
+          return '<option value="' + c.id + '" ' + (filterState.campaign === c.id ? 'selected' : '') + '>' + S.escapeHtml(c.name) + '</option>';
+        }).join('') +
+        '    </select></div>' +
+        '  </div>' : '') +
       '</div>';
 
     if (viewMode === 'pipeline') {
@@ -235,19 +239,25 @@
 
     container.innerHTML = html;
 
-    // Bind segmented switcher
+    // Bind segmented switcher (0px jump!)
     container.querySelector('#switch-table-view').onclick = function () {
+      if (viewMode === 'table') return;
       state.leadsViewMode = 'table';
       S.saveState(state, true);
       render(container, { scope: scope, preferredView: null });
     };
     container.querySelector('#switch-pipeline-view').onclick = function () {
+      if (viewMode === 'pipeline') return;
       state.leadsViewMode = 'pipeline';
       S.saveState(state, true);
       render(container, { scope: scope, preferredView: null });
     };
 
-    // Bind Add & Export
+    container.querySelector('#toggle-more-filters').onclick = function () {
+      showMoreFilters = !showMoreFilters;
+      render(container, { scope: scope, preferredView: null });
+    };
+
     container.querySelector('#leads-add-btn').onclick = function () {
       window.SIPCRM.Modules.LeadCapture.openModal();
     };
@@ -255,42 +265,52 @@
       exportLeadsCsv(filtered, state);
     };
 
-    // Bind Filters
-    function bindFilter(id, key, immediate) {
+    // Live debounced search preserving focus & caret position
+    var searchBox = container.querySelector('#flt-search');
+    if (searchBox) {
+      if (restoreSearchFocus) {
+        searchBox.focus();
+        var pos = typeof savedCaret === 'number' ? savedCaret : searchBox.value.length;
+        try { searchBox.setSelectionRange(pos, pos); } catch (e) {}
+      }
+      searchBox.addEventListener('input', function () {
+        var caret = searchBox.selectionStart;
+        filterState.search = searchBox.value;
+        currentPage = 1;
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(function () {
+          render(container, { scope: scope, preferredView: null, restoreSearchFocus: true, caretPos: caret });
+        }, 180);
+      });
+    }
+
+    function bindSelectFilter(id, key) {
       var el = container.querySelector('#' + id);
       if (!el) return;
-      el.addEventListener(immediate ? 'input' : 'change', function () {
+      el.addEventListener('change', function () {
         filterState[key] = el.value;
         currentPage = 1;
         render(container, { scope: scope, preferredView: null });
       });
     }
-    bindFilter('flt-search', 'search', false);
-    var searchBox = container.querySelector('#flt-search');
-    if (searchBox) {
-      searchBox.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          filterState.search = searchBox.value;
-          currentPage = 1;
-          render(container, { scope: scope, preferredView: null });
-        }
-      });
-    }
-    bindFilter('flt-stage', 'stage');
-    bindFilter('flt-priority', 'priority');
-    bindFilter('flt-source', 'source');
-    bindFilter('flt-rep', 'rep');
-    bindFilter('flt-date', 'dateRange');
-    bindFilter('flt-fu', 'followupStatus');
-    bindFilter('flt-intent', 'intentRange');
-    bindFilter('flt-risk', 'atRisk');
-    bindFilter('flt-campaign', 'campaign');
+    bindSelectFilter('flt-stage', 'stage');
+    bindSelectFilter('flt-priority', 'priority');
+    bindSelectFilter('flt-source', 'source');
+    bindSelectFilter('flt-rep', 'rep');
+    bindSelectFilter('flt-date', 'dateRange');
+    bindSelectFilter('flt-fu', 'followupStatus');
+    bindSelectFilter('flt-intent', 'intentRange');
+    bindSelectFilter('flt-risk', 'atRisk');
+    bindSelectFilter('flt-campaign', 'campaign');
 
-    container.querySelector('#flt-clear-btn').onclick = function () {
-      Object.keys(filterState).forEach(function (k) { filterState[k] = ''; });
-      currentPage = 1;
-      render(container, { scope: scope, preferredView: null });
-    };
+    var clearBtn = container.querySelector('#flt-clear-btn');
+    if (clearBtn) {
+      clearBtn.onclick = function () {
+        Object.keys(filterState).forEach(function (k) { filterState[k] = ''; });
+        currentPage = 1;
+        render(container, { scope: scope, preferredView: null });
+      };
+    }
 
     if (viewMode === 'pipeline') {
       window.SIPCRM.Modules.Pipeline.renderBoard(
@@ -301,7 +321,7 @@
       return;
     }
 
-    // Column Visibility Picker
+    // Column Visibility Picker with clean outside-click dismiss
     var colBtn = container.querySelector('#col-picker-btn');
     var colMenu = container.querySelector('#col-picker-menu');
     if (colBtn && colMenu) {
@@ -319,6 +339,10 @@
         e.stopPropagation();
         colMenu.hidden = !colMenu.hidden;
       };
+      colMenu.onclick = function (e) { e.stopPropagation(); };
+      document.addEventListener('click', function onOutsideClick() {
+        if (colMenu && !colMenu.hidden) colMenu.hidden = true;
+      }, { once: false });
       colMenu.querySelectorAll('[data-col-key]').forEach(function (cb) {
         cb.onchange = function () {
           visibleColumns[cb.getAttribute('data-col-key')] = cb.checked;
@@ -331,12 +355,8 @@
     container.querySelectorAll('th[data-sort]').forEach(function (th) {
       th.onclick = function () {
         var key = th.getAttribute('data-sort');
-        if (sortState.key === key) {
-          sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
-        } else {
-          sortState.key = key;
-          sortState.dir = 'asc';
-        }
+        if (sortState.key === key) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+        else { sortState.key = key; sortState.dir = 'asc'; }
         render(container, { scope: scope, preferredView: null });
       };
     });
@@ -396,19 +416,13 @@
       };
     }
 
-    // Row actions & Open Detail
     container.querySelectorAll('[data-open-lead]').forEach(function (btn) {
-      btn.onclick = function () {
-        window.SIPCRM.App.navigate('lead-detail', btn.getAttribute('data-open-lead'));
-      };
+      btn.onclick = function () { window.SIPCRM.App.navigate('lead-detail', btn.getAttribute('data-open-lead')); };
     });
     container.querySelectorAll('[data-quick-fu]').forEach(function (btn) {
-      btn.onclick = function () {
-        window.SIPCRM.Modules.Followups.openCreateTaskModal(btn.getAttribute('data-quick-fu'));
-      };
+      btn.onclick = function () { window.SIPCRM.Modules.Followups.openCreateTaskModal(btn.getAttribute('data-quick-fu')); };
     });
 
-    // Pagination
     container.querySelectorAll('[data-page]').forEach(function (btn) {
       btn.onclick = function () {
         currentPage = Number(btn.getAttribute('data-page'));

@@ -6,7 +6,7 @@
 (function () {
   window.SIPCRM = window.SIPCRM || {};
 
-  var STORAGE_KEY = 'idlc_sip_workspace_state_v1';
+  var STORAGE_KEY = 'idlc_sip_workspace_state_v2';
   var memoryFallback = null;
   var storageAvailable = true;
   var listeners = [];

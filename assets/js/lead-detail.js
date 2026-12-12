@@ -39,9 +39,12 @@
       { id: 'notes', label: 'Notes', count: (lead.notes || []).length }
     ];
 
+    var prevEntry = window.SIPCRM.App.getPreviousEntry();
+    var backLabel = prevEntry ? 'Back to ' + window.SIPCRM.Nav.getRouteLabel(prevEntry.route, prevEntry.param) : 'Back to All Leads';
+
     var html =
       '<div class="mb-3">' +
-      '  <button type="button" class="btn btn-ghost btn-sm" id="ld-back-btn">' + UI.icon('chevronLeft', 14) + ' Back to All Leads</button>' +
+      '  <button type="button" class="btn btn-secondary btn-sm" id="ld-back-btn">' + UI.icon('chevronLeft', 14) + ' ' + S.escapeHtml(backLabel) + '</button>' +
       '</div>' +
 
       /* Header Card */
@@ -100,7 +103,7 @@
 
     // Back & Tab Switching
     container.querySelector('#ld-back-btn').onclick = function () {
-      window.SIPCRM.App.navigate('all-leads');
+      window.SIPCRM.App.goBack();
     };
     container.querySelectorAll('[data-ld-tab]').forEach(function (btn) {
       btn.onclick = function () {

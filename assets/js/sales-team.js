@@ -124,8 +124,11 @@
     var st = computeRepStats(rep, state);
     var repActs = state.activities.filter(function (a) { return a.userId === rep.id; }).slice(0, 12);
 
+    var prevEntry = window.SIPCRM.App.getPreviousEntry();
+    var backLabel = prevEntry ? 'Back to ' + window.SIPCRM.Nav.getRouteLabel(prevEntry.route, prevEntry.param) : 'Back to Sales Team';
+
     container.innerHTML =
-      '<div class="mb-3"><button type="button" class="btn btn-ghost btn-sm" id="rep-back">' + UI.icon('chevronLeft', 14) + ' Back to Sales Team</button></div>' +
+      '<div class="mb-3"><button type="button" class="btn btn-secondary btn-sm" id="rep-back">' + UI.icon('chevronLeft', 14) + ' ' + S.escapeHtml(backLabel) + '</button></div>' +
       '<div class="page-header">' +
       '  <div class="page-header-copy">' +
       '    <h1 class="page-title">' + S.escapeHtml(rep.displayName) + '</h1>' +
@@ -166,7 +169,7 @@
       '  </div>' +
       '</div>';
 
-    container.querySelector('#rep-back').onclick = function () { window.SIPCRM.App.navigate('sales-team'); };
+    container.querySelector('#rep-back').onclick = function () { window.SIPCRM.App.goBack(); };
     container.querySelector('#rep-reassign-btn').onclick = function () { openQuickReassignModal(state, function () { render(container, rep.id); }); };
     container.querySelectorAll('[data-rep-lead]').forEach(function (b) {
       b.onclick = function () { window.SIPCRM.App.navigate('lead-detail', b.getAttribute('data-rep-lead')); };

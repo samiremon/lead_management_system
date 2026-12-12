@@ -9,8 +9,8 @@
   gap: var(--space-3);
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: var(--color-navy-soft);
-  border: 1px solid #CFDCEB;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
   margin-bottom: var(--space-4);
   flex-wrap: wrap;
 }

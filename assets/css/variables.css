@@ -1,36 +1,41 @@
 /* ==========================================================================
-   IDLC SIP Workspace — Design Tokens
-   Institutional wealth ledger direction: calm, exact, trustworthy.
-   4px/8px grid, single neutral ink ramp, deep navy + steady teal accent.
+   IDLC SIP Workspace — Official IDLC Brand Palette Tokens
+   Inspired by IDLC Finance PLC: Signature Crimson (#C82027), Deep Charcoal
+   (#18181B), Crisp White surfaces, fine hairlines, and distinct Emerald
+   Green (#15803D) for confirmed SIP activations.
    ========================================================================== */
 
 :root {
-  /* Brand & Accent */
-  --color-navy: #142B4A;
-  --color-navy-deep: #10243D;
-  --color-navy-hover: #1B3960;
-  --color-navy-soft: #EEF2F7;
+  /* IDLC Brand Primary (Crimson) & Secondary (Charcoal) */
+  --color-navy: #C82027;
+  --color-navy-deep: #18181B;
+  --color-navy-hover: #A9191F;
+  --color-navy-soft: #FDF2F2;
 
-  --color-accent: #0D9488;
-  --color-accent-hover: #0F766E;
-  --color-accent-ink: #0F766E;
-  --color-accent-soft: #EBF7F6;
-  --color-accent-border: #BFE8E4;
+  --color-charcoal: #18181B;
+  --color-charcoal-hover: #27272A;
 
-  /* Neutral Ink Ramp (Light) */
-  --color-bg: #F5F7FA;
+  /* Confirmed / Positive Activation Accent (Emerald — clearly distinct from Crimson) */
+  --color-accent: #C82027;
+  --color-accent-hover: #A9191F;
+  --color-accent-ink: #A9191F;
+  --color-accent-soft: #FDF2F2;
+  --color-accent-border: #F3C4C6;
+
+  /* Neutral Graphite Paper Ramp (Light — clean & calm like idlc.com) */
+  --color-bg: #F6F7F8;
   --color-surface: #FFFFFF;
-  --color-surface-raised: #F1F4F8;
-  --color-surface-subtle: #F8FAFC;
-  --color-border: #E5EAF0;
-  --color-border-strong: #D0D8E2;
-  --color-hairline: rgba(17, 24, 39, 0.08);
+  --color-surface-raised: #F1F2F4;
+  --color-surface-subtle: #FAFAFB;
+  --color-border: #E5E7EB;
+  --color-border-strong: #D1D5DB;
+  --color-hairline: rgba(24, 24, 27, 0.08);
 
   /* Text Roles (3 strict roles, >= 4.5:1 contrast) */
-  --color-text: #1F2937;
+  --color-text: #27272A;
   --color-text-strong: #111827;
-  --color-text-secondary: #4B5565;
-  --color-text-muted: #64748B;
+  --color-text-secondary: #52525B;
+  --color-text-muted: #71717A;
 
   /* Semantic Status Colors */
   --color-success: #16A34A;
@@ -53,14 +58,14 @@
   --color-info-bg: #EFF6FF;
   --color-info-border: #BFDBFE;
 
-  /* Sidebar Dark Ink Tokens */
-  --sidebar-bg: #10243D;
-  --sidebar-surface: #142B4A;
+  /* Sidebar Dark Charcoal Tokens (IDLC Executive Slate/Charcoal + Crimson active rail) */
+  --sidebar-bg: #18181B;
+  --sidebar-surface: #222226;
   --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-active: rgba(255, 255, 255, 0.11);
+  --sidebar-active: rgba(200, 32, 39, 0.18);
   --sidebar-border: rgba(255, 255, 255, 0.09);
-  --sidebar-text: #E2E8F0;
-  --sidebar-text-muted: #94A3B8;
+  --sidebar-text: #E4E4E7;
+  --sidebar-text-muted: #A1A1AA;
 
   /* Typography */
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -104,16 +109,16 @@
   --content-max: 1560px;
 
   /* Shadows (Light theme: quiet, neutral, small) */
-  --shadow-xs: 0 1px 2px rgba(16, 36, 61, 0.04);
-  --shadow-sm: 0 1px 3px rgba(16, 36, 61, 0.06), 0 1px 2px rgba(16, 36, 61, 0.03);
-  --shadow-md: 0 6px 18px rgba(16, 36, 61, 0.08), 0 2px 4px rgba(16, 36, 61, 0.04);
-  --shadow-lg: 0 14px 36px rgba(16, 36, 61, 0.14), 0 4px 10px rgba(16, 36, 61, 0.06);
+  --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.06), 0 1px 2px rgba(24, 24, 27, 0.03);
+  --shadow-md: 0 6px 18px rgba(24, 24, 27, 0.08), 0 2px 4px rgba(24, 24, 27, 0.04);
+  --shadow-lg: 0 14px 36px rgba(24, 24, 27, 0.14), 0 4px 10px rgba(24, 24, 27, 0.06);
 
   /* Motion (Single curve, named properties only) */
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 140ms;
   --dur-mid: 200ms;
-  --dur-enter: 300ms;
+  --dur-enter: 260ms;
 
   /* Z-index layers */
   --z-base: 1;

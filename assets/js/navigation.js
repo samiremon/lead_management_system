@@ -422,9 +422,35 @@
     if (shell) shell.classList.remove('mobile-nav-open');
   }
 
+  function getRouteLabel(route, param) {
+    if (route === 'lead-detail' && param) {
+      var st = window.SIPCRM.Store.getState();
+      var lead = st.leads.find(function (l) { return l.id === param; });
+      return lead ? lead.name : 'Investor Record';
+    }
+    return (ROUTE_TITLES[route] && ROUTE_TITLES[route].title) || 'Overview';
+  }
+
+  function updateBackButton() {
+    var btn = document.getElementById('topbar-back-btn');
+    if (!btn || !window.SIPCRM.App) return;
+    var prev = window.SIPCRM.App.getPreviousEntry();
+    if (prev) {
+      var prevLabel = getRouteLabel(prev.route, prev.param);
+      btn.disabled = false;
+      btn.title = 'Back to ' + prevLabel;
+      btn.setAttribute('aria-label', 'Back to ' + prevLabel);
+    } else {
+      btn.disabled = true;
+      btn.title = 'Already on Overview';
+      btn.setAttribute('aria-label', 'Go back');
+    }
+  }
+
   function initShellEvents() {
     var shell = document.getElementById('app-shell');
     var toggleBtn = document.getElementById('sidebar-toggle');
+    var backBtn = document.getElementById('topbar-back-btn');
     var backdrop = document.getElementById('sidebar-backdrop');
     var roleSelect = document.getElementById('role-switcher');
     var ntfBtn = document.getElementById('notifications-btn');
@@ -434,6 +460,12 @@
     var searchInput = document.getElementById('global-search-input');
     var searchResults = document.getElementById('global-search-results');
     var demoBtn = document.getElementById('demo-guide-btn');
+
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        window.SIPCRM.App.goBack();
+      });
+    }
 
     var state = window.SIPCRM.Store.getState();
     if (state.sidebarCollapsed && window.innerWidth > 960) {
@@ -520,6 +552,8 @@
     renderSidebar: renderSidebar,
     renderBreadcrumbs: renderBreadcrumbs,
     renderTopbarMeta: renderTopbarMeta,
+    updateBackButton: updateBackButton,
+    getRouteLabel: getRouteLabel,
     openDemoGuideModal: openDemoGuideModal
   };
 })();

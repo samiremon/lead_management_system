@@ -192,7 +192,7 @@
         '  </div>' +
         '  <div>' +
         '    <div class="text-xs fw-600 text-muted mb-2">Live Email Preview</div>' +
-        renderEmailPreview(draft, poster) +
+        '    <div id="live-email-preview-mount">' + renderEmailPreview(draft, poster) + '</div>' +
         '  </div>' +
         '</div>';
     } else {
@@ -298,7 +298,17 @@
       });
     }
     if (wizardStep === 4) {
-      container.querySelector('#ed-poster').onchange = function () { captureStepInputs(); render(container); };
+      var refreshLiveEmail = function () {
+        captureStepInputs();
+        var prevMount = container.querySelector('#live-email-preview-mount');
+        var pObj = state.posters.find(function (x) { return x.id === draft.posterId; });
+        if (prevMount) prevMount.innerHTML = renderEmailPreview(draft, pObj);
+      };
+      ['#ed-heading', '#ed-body', '#ed-cta', '#ed-disc'].forEach(function (sel) {
+        var el = container.querySelector(sel);
+        if (el) el.addEventListener('input', refreshLiveEmail);
+      });
+      container.querySelector('#ed-poster').onchange = refreshLiveEmail;
       container.querySelector('#ed-add-block').onclick = function () {
         captureStepInputs();
         draft.extraBlocks.push('Reminder: You can schedule a 10-minute guidance call with your assigned IDLC advisor to verify KYC documents and bank mandate steps.');
@@ -347,18 +357,18 @@
   function renderEmailPreview(d, poster) {
     var S = window.SIPCRM.Store;
     return '<div class="email-canvas-shell">' +
-      '<div style="background:#142B4A;color:#FFFFFF;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">' +
+      '<div style="background:#C82027;color:#FFFFFF;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">' +
       '  <span style="font-weight:600;font-size:15px;">IDLC SIP Workspace</span>' +
-      '  <span style="font-size:11px;color:#CBD5E1;">Retail Investor Communication</span>' +
+      '  <span style="font-size:11px;color:#FDECEC;">Retail Investor Communication</span>' +
       '</div>' +
       (poster ? '<img src="' + poster.dataUrl + '" alt="' + S.escapeHtml(poster.name) + '" style="width:100%;height:auto;display:block;">' : '') +
       '<div style="padding:22px 20px;">' +
       '  <h3 style="font-size:18px;color:#111827;margin-bottom:10px;">' + S.escapeHtml(d.heading) + '</h3>' +
-      '  <p style="font-size:14px;color:#4B5565;white-space:pre-line;line-height:1.6;">' + S.escapeHtml(d.body) + '</p>' +
+      '  <p style="font-size:14px;color:#52525B;white-space:pre-line;line-height:1.6;">' + S.escapeHtml(d.body) + '</p>' +
       (d.extraBlocks || []).map(function (b) {
-        return '<div style="margin-top:12px;padding:10px 12px;background:#F5F7FA;border-left:3px solid #0D9488;font-size:13px;color:#1F2937;">' + S.escapeHtml(b) + '</div>';
+        return '<div style="margin-top:12px;padding:10px 12px;background:#FDF2F2;border-left:3px solid #C82027;font-size:13px;color:#1F2937;">' + S.escapeHtml(b) + '</div>';
       }).join('') +
-      '  <div style="margin-top:18px;"><span style="display:inline-block;padding:10px 18px;background:#0D9488;color:#FFFFFF;border-radius:8px;font-size:13px;font-weight:500;">' + S.escapeHtml(d.ctaText) + '</span></div>' +
+      '  <div style="margin-top:18px;"><span style="display:inline-block;padding:10px 18px;background:#C82027;color:#FFFFFF;border-radius:8px;font-size:13px;font-weight:500;">' + S.escapeHtml(d.ctaText) + '</span></div>' +
       '</div>' +
       '<div style="padding:14px 20px;background:#F8FAFC;border-top:1px solid #E5EAF0;font-size:11px;color:#64748B;line-height:1.5;">' +
       S.escapeHtml(d.disclaimer) +
