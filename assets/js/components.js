@@ -167,7 +167,7 @@
     var map = {
       'Critical': 'badge-danger',
       'High': 'badge-warning',
-      'Medium': 'badge-navy',
+      'Medium': 'badge-info',
       'Low': 'badge-neutral'
     };
     var cls = map[info.level] || 'badge-neutral';

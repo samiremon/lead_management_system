@@ -176,7 +176,7 @@
     if (lead.stage === 'Active SIP' || lead.stage === 'Lost' || lead.stage === 'Not Interested') {
       return {
         level: 'Low',
-        score: 10,
+        score: 5,
         reasons: ['Lead is currently in a closed or active-investor state (' + lead.stage + ').']
       };
     }
@@ -203,14 +203,24 @@
       if (lead.paymentFailureEvent) {
         reasons.push('First SIP installment payment failure requires immediate recovery.');
       } else {
-        reasons.push('Onboarding milestone (' + lead.stage + ') has exceeded SLA (' + lead.daysInMilestone + ' days).');
+        reasons.push('Onboarding milestone (' + lead.stage + ') has exceeded timeline (' + lead.daysInMilestone + ' days).');
       }
     }
 
     var hoursSinceCreated = Math.max(0, (Date.now() - new Date(lead.createdAt).getTime()) / 3600000);
-    if (lead.stage === 'New' && !lead.lastContacted && hoursSinceCreated >= rules.newLeadAgeHoursThreshold) {
-      score += 25;
-      reasons.push('New lead has waited over ' + rules.newLeadAgeHoursThreshold + ' hours without first contact.');
+    if (lead.stage === 'New' && !lead.lastContacted) {
+      if (hoursSinceCreated >= rules.newLeadAgeHoursThreshold) {
+        score += 25;
+        reasons.push('New lead has waited over ' + rules.newLeadAgeHoursThreshold + ' hours without first contact.');
+      } else {
+        score += 15;
+        reasons.push('Fresh new lead awaiting initial welcome contact.');
+      }
+    }
+
+    if (['Qualified', 'Application Started', 'KYC Pending', 'Mandate Pending', 'First Installment Pending'].indexOf(lead.stage) !== -1 && !lead.milestoneOverdue) {
+      score += 15;
+      reasons.push('Investor is actively progressing in ' + lead.stage + '.');
     }
 
     if (lead.responded && !lead.milestoneOverdue) {
@@ -229,12 +239,12 @@
     }
 
     var level = 'Low';
-    if (score >= 60) level = 'Critical';
-    else if (score >= 35) level = 'High';
+    if (score >= 70) level = 'Critical';
+    else if (score >= 40) level = 'High';
     else if (score >= 15) level = 'Medium';
 
     if (reasons.length === 0) {
-      reasons.push('Standard operational follow-up cadence; no SLA breaches or urgent callbacks.');
+      reasons.push('Standard operational follow-up cadence; no urgent callbacks or overdue actions.');
     }
 
     return { level: level, score: score, reasons: reasons };
