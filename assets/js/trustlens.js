@@ -260,11 +260,18 @@
       '  </div>' +
       '</div>' +
 
-      /* Explicit Demo AI Mode Banner */
-      '<div class="demo-ai-banner">' +
-      '  <div class="flex items-center gap-2">' +
-      '    <span class="badge badge-navy">' + UI.icon('shield', 13) + ' DEMO AI MODE</span>' +
-      '    <span class="text-xs text-strong">Simulated AI analysis for demonstration — results are never auto-confirmed and always require salesperson review.</span>' +
+      /* Feature Brief — What is SIP TrustLens? */
+      '<div class="feature-brief-card">' +
+      '  <div class="feature-brief-head">' +
+      '    <span class="feature-brief-title">' + UI.icon('trustlens', 16) + ' What is SIP TrustLens?</span>' +
+      '    <span class="badge badge-teal">' + UI.icon('shield', 12) + ' Uses AI · Human-Reviewed</span>' +
+      '  </div>' +
+      '  <p class="feature-brief-desc">SIP TrustLens uses AI to review retail investor conversations in English, Bengali, and Banglish—highlighting potential misunderstandings about SIP returns, market risks, withdrawals, or fees with exact supporting transcript quotes. It equips sales advisors with IDLC-approved explanations and surfaces recurring customer confusion across marketing campaigns.</p>' +
+      '  <div class="feature-brief-pills">' +
+      '    <span class="feature-brief-pill">Evidence-linked misconception detection</span>' +
+      '    <span class="feature-brief-pill">8-topic Investor Understanding Map</span>' +
+      '    <span class="feature-brief-pill">Compliance-safe response drafts</span>' +
+      '    <span class="feature-brief-pill">Aggregated Campaign Confusion Radar</span>' +
       '  </div>' +
       '</div>' +
 
@@ -418,7 +425,7 @@
       '  <div>' +
       '    <div class="flex items-center justify-between mb-3">' +
       '      <h2 class="card-title">3. AI Findings &amp; Suggested Responses</h2>' +
-      '      <span class="text-xs text-muted">Simulated Demo AI</span>' +
+      '      <span class="text-xs text-muted">Advisor Review Required</span>' +
       '    </div>' +
       findingsHtml +
       '  </div>' +

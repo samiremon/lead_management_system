@@ -408,6 +408,20 @@
       '    <button type="button" class="btn btn-primary" id="ci-open-ec">' + UI.icon('mail', 15) + ' Email Campaigns</button>' +
       '  </div>' +
       '</div>' +
+      /* Feature Brief — What is Campaign Intelligence? */
+      '<div class="feature-brief-card">' +
+      '  <div class="feature-brief-head">' +
+      '    <span class="feature-brief-title">' + UI.icon('radar', 16) + ' What is Campaign Intelligence?</span>' +
+      '    <span class="badge badge-teal">' + UI.icon('shield', 12) + ' Uses AI Insights</span>' +
+      '  </div>' +
+      '  <p class="feature-brief-desc">Campaign Intelligence combines AI-powered conversation insights from SIP TrustLens with real CRM acquisition tracking. It shows marketing and leadership which campaigns generate confirmed monthly SIP activations—and warns when a poster, ad headline, or landing page is causing recurring investor misunderstandings so messaging can be improved quickly.</p>' +
+      '  <div class="feature-brief-pills">' +
+      '    <span class="feature-brief-pill">AI Campaign Confusion Radar</span>' +
+      '    <span class="feature-brief-pill">Channel-to-SIP activation comparison</span>' +
+      '    <span class="feature-brief-pill">Direct links to posters &amp; landing pages</span>' +
+      '  </div>' +
+      '</div>' +
+
       '<div id="ci-radar-mount" class="mb-6"></div>' +
       '<div class="card">' +
       '  <div class="card-header"><div><h2 class="card-title">Acquisition channel activation comparison</h2><p class="card-subtitle">Comparing lead volume, activation rate, unconfirmed intent, and confirmed activated monthly SIP</p></div></div>' +

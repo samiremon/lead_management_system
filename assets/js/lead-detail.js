@@ -50,45 +50,56 @@
       '  <button type="button" class="btn btn-secondary btn-sm" id="ld-back-btn">' + UI.icon('chevronLeft', 14) + ' ' + S.escapeHtml(backLabel) + '</button>' +
       '</div>' +
 
-      /* Header Card */
+      /* Spacious, Executive Lead Profile Header Card */
       '<div class="lead-detail-header">' +
       '  <div class="lead-detail-top">' +
-      '    <div class="flex items-start gap-3">' +
-      UI.companyLogoCircle(lead.company, 48) +
-      '      <div>' +
-      '        <div class="flex items-center gap-3 flex-wrap">' +
-      '          <h1 class="page-title">' + S.escapeHtml(lead.name) + '</h1>' +
-      '          <span class="mono text-xs text-muted" style="padding:3px 7px;background:var(--color-surface-raised);border-radius:4px;">' + lead.id + '</span>' +
+      '    <div class="lead-identity-block">' +
+      UI.companyLogoCircle(lead.company, 56) +
+      '      <div class="lead-identity-copy">' +
+      '        <div class="flex items-center gap-2 flex-wrap">' +
+      '          <h1 class="page-title" style="margin-right:4px;">' + S.escapeHtml(lead.name) + '</h1>' +
+      '          <span class="mono text-xs text-muted" style="padding:3px 8px;background:var(--color-surface-raised);border-radius:5px;border:1px solid var(--color-border);">' + lead.id + '</span>' +
       UI.stageBadge(lead.stage) +
       UI.priorityBadge(lead, state, true) +
       (atRisk ? '<span class="badge badge-danger"><span class="badge-dot"></span>At-Risk</span>' : '') +
       '        </div>' +
-      '        <div class="text-sm text-strong mt-1 fw-500">' + S.escapeHtml(lead.designation || 'Retail Investor') + ' <span class="text-muted fw-400">at</span> ' + S.escapeHtml(lead.company || 'Independent') + ' <span class="text-muted fw-400">· ' + S.escapeHtml(lead.city) + '</span></div>' +
-      '        <div class="flex items-center gap-4 flex-wrap text-xs text-secondary mt-2">' +
-      '          <span class="flex items-center gap-1">' + UI.icon('mail', 13) + ' ' + S.escapeHtml(lead.email || '—') + '</span>' +
-      '          <span class="flex items-center gap-1 mono">' + UI.icon('phone', 13) + ' ' + S.escapeHtml(lead.phone || '—') + '</span>' +
-      '          <span class="flex items-center gap-1">' + UI.icon('calendar', 13) + ' Added as lead: <strong class="text-strong">' + S.formatDate(lead.createdAt) + '</strong></span>' +
+      '        <div class="text-sm text-strong fw-500">' + S.escapeHtml(lead.designation || 'Retail Investor') + ' <span class="text-muted fw-400">at</span> ' + S.escapeHtml(lead.company || 'Independent') + ' <span class="text-muted fw-400">· ' + S.escapeHtml(lead.city) + '</span></div>' +
+      '        <div class="lead-contact-row">' +
+      '          <span class="lead-contact-chip">' + UI.icon('mail', 14) + ' <span>' + S.escapeHtml(lead.email || '—') + '</span></span>' +
+      '          <span class="lead-contact-chip mono">' + UI.icon('phone', 14) + ' <span>' + S.escapeHtml(lead.phone || '—') + '</span></span>' +
+      '          <span class="lead-contact-chip">' + UI.icon('calendar', 14) + ' <span>Added as lead: <strong class="text-strong">' + S.formatDate(lead.createdAt) + '</strong></span></span>' +
       '        </div>' +
-      '        <p class="text-sm text-secondary mt-2">' + S.escapeHtml(S.getNextRecommendedAction(lead)) + '</p>' +
       '      </div>' +
       '    </div>' +
-      '    <div class="flex items-center gap-2 flex-wrap">' +
+
+      '    <div class="lead-actions-row">' +
       (canEdit ?
       '      <button type="button" class="btn btn-secondary btn-sm" id="qa-call">' + UI.icon('phone', 14) + ' Call</button>' +
       '      <button type="button" class="btn btn-secondary btn-sm" id="qa-email">' + UI.icon('mail', 14) + ' Email</button>' +
-      '      <button type="button" class="btn btn-secondary btn-sm" id="qa-note">' + UI.icon('edit', 14) + ' Add Note</button>' +
-      '      <button type="button" class="btn btn-secondary btn-sm" id="qa-followup">' + UI.icon('calendar', 14) + ' Schedule Follow-up</button>' +
-      (canReassign ? '      <button type="button" class="btn btn-secondary btn-sm" id="qa-owner">' + UI.icon('users', 14) + ' Change Owner</button>' : '') +
-      '      <button type="button" class="btn btn-secondary btn-sm" id="qa-stage">' + UI.icon('kanban', 14) + ' Update Stage</button>' : '<span class="badge badge-neutral">Read-only profile</span>') +
+      '      <button type="button" class="btn btn-secondary btn-sm" id="qa-followup">' + UI.icon('calendar', 14) + ' Follow-up</button>' : '<span class="badge badge-neutral">Read-only profile</span>') +
       '      <button type="button" class="btn btn-accent btn-sm" id="qa-trustlens">' + UI.icon('trustlens', 14) + ' Open TrustLens</button>' +
       '    </div>' +
+      '  </div>' +
+
+      /* Dedicated Next Recommended Action & Quick Record Controls Bar */
+      '  <div class="lead-next-action-bar">' +
+      '    <div class="flex items-center gap-2 text-sm text-strong">' +
+      '      <span class="text-accent" style="display:flex;">' + UI.icon('info', 16) + '</span>' +
+      '      <span><strong>Next step:</strong> ' + S.escapeHtml(S.getNextRecommendedAction(lead)) + '</span>' +
+      '    </div>' +
+      (canEdit ?
+      '    <div class="flex items-center gap-2 flex-wrap">' +
+      '      <button type="button" class="btn btn-ghost btn-sm" id="qa-note">' + UI.icon('edit', 14) + ' Add Note</button>' +
+      (canReassign ? '      <button type="button" class="btn btn-ghost btn-sm" id="qa-owner">' + UI.icon('users', 14) + ' Change Owner</button>' : '') +
+      '      <button type="button" class="btn btn-ghost btn-sm" id="qa-stage">' + UI.icon('kanban', 14) + ' Update Stage</button>' +
+      '    </div>' : '') +
       '  </div>' +
 
       '  <div class="lead-detail-meta-strip">' +
       '    <div class="meta-stat"><span class="meta-stat-label">Date Added as Lead</span><span class="meta-stat-val">' + S.formatDate(lead.createdAt) + '</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Monthly SIP Intent</span><span class="meta-stat-val mono">' + S.formatBDT(lead.monthlyIntent) + '/mo</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Confirmed Activated SIP</span><span class="meta-stat-val mono ' + (lead.activatedMonthlyAmount ? 'text-success' : 'text-muted') + '">' + (lead.activatedMonthlyAmount ? S.formatBDT(lead.activatedMonthlyAmount) + '/mo' : 'Not yet active') + '</span></div>' +
-      '    <div class="meta-stat"><span class="meta-stat-label">Assigned Representative</span><span class="meta-stat-val flex items-center gap-2">' + (rep ? UI.userAvatarCircle(rep.name, rep.id, 22) + ' ' + S.escapeHtml(rep.displayName) : 'Unassigned') + '</span></div>' +
+      '    <div class="meta-stat"><span class="meta-stat-label">Assigned Representative</span><span class="meta-stat-val flex items-center gap-2">' + (rep ? UI.userAvatarCircle(rep.name, rep.id, 22) + ' <span class="truncate">' + S.escapeHtml(rep.code) + '</span>' : 'Unassigned') + '</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Last Contacted</span><span class="meta-stat-val">' + (lead.lastContacted ? S.formatDate(lead.lastContacted) : 'Not contacted yet') + '</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Next Follow-up</span><span class="meta-stat-val">' + (lead.nextFollowup ? S.formatDate(lead.nextFollowup) : 'None scheduled') + '</span></div>' +
       '  </div>' +

@@ -69,6 +69,20 @@
       '  </div>' +
       '</div>' +
 
+      /* Feature Brief — What is SIP Momentum Engine? */
+      '<div class="feature-brief-card">' +
+      '  <div class="feature-brief-head">' +
+      '    <span class="feature-brief-title">' + UI.icon('momentum', 16) + ' What is SIP Momentum Engine?</span>' +
+      '    <span class="badge badge-teal">' + UI.icon('shield', 12) + ' Uses AI &amp; Smart Rules</span>' +
+      '  </div>' +
+      '  <p class="feature-brief-desc">SIP Momentum Engine uses AI-assisted prioritization and automated onboarding rules to track every prospective investor across 11 activation milestones—from first inquiry through KYC, bank mandate setup, and first monthly installment. Whenever an investor stalls or misses a payment, it flags the risk and recommends the exact recovery action so interested leads convert into confirmed Active SIP investors.</p>' +
+      '  <div class="feature-brief-pills">' +
+      '    <span class="feature-brief-pill">11-stage onboarding milestone monitor</span>' +
+      '    <span class="feature-brief-pill">Automated stall &amp; payment-failure recovery</span>' +
+      '    <span class="feature-brief-pill">Clear separation of intent vs. active SIP</span>' +
+      '  </div>' +
+      '</div>' +
+
       /* 9 Momentum Dashboard Metrics */
       '<div class="momentum-kpi-grid">' +
       miniKpi('Progressing in journey', progressing.length, 'Active leads') +
