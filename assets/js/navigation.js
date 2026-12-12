@@ -155,17 +155,15 @@
     },
     {
       num: '08',
-      title: 'Flagship Innovation 2 — SIP TrustLens (Demo AI Mode)',
+      title: 'Flagship Innovation 2 — TrustLens AI (Overview & 5 Submodules)',
       route: 'trustlens',
-      param: 'LD-1001',
-      subtab: 'analysis',
-      summary: 'Analyzes English, Bengali, and Banglish investor conversations to catch misunderstandings with verbatim transcript evidence.',
+      subtab: 'overview',
+      summary: 'Opens the dedicated TrustLens AI Dashboard for Managers/Admins, Conversation Analysis for Sales Reps, and Campaign Confusion Radar for Marketing Managers.',
       actions: [
-        'Load the preconfigured <strong>English</strong> (Rahim Ahmed — guaranteed return belief), <strong>Bengali</strong> (Nusrat Jahan — FDR lock-in comparison), or <strong>Banglish</strong> (Tasnim Tabassum — fixed 12% profit expectation) samples, or paste/upload your own <code>.txt</code> transcript.',
-        'Click <strong>Analyze Conversation</strong> to see exact amber-highlighted transcript evidence linked to every finding and the 8-topic <strong>Understanding Snapshot</strong>.',
-        'Switch between <strong>Simple</strong>, <strong>WhatsApp</strong>, and <strong>Call Guide</strong> compliance-safe response formats and click <strong>Copy</strong>.',
-        'Exercise human-in-the-loop review: <strong>Confirm Finding</strong>, <strong>Dismiss</strong>, <strong>Needs Human Review</strong>, <strong>Create Follow-up</strong>, or <strong>Escalate</strong> — AI findings are never auto-confirmed.',
-        'Explore <strong>Investor Understanding Map</strong>, <strong>Campaign Confusion Radar</strong> (42% guaranteed-return signal on Campaign A with direct links to Poster & Landing Page), <strong>Knowledge Base</strong> (add/edit/delete articles as Admin), and filterable <strong>Review History</strong>.'
+        'Start on <strong>TrustLens AI Overview</strong> to view Conversations Analyzed (128), Knowledge Gaps Detected (34), Needs Human Review (12), Follow-ups Created (27), Most Observed Investor Concerns, and Recent AI Findings.',
+        'Open <strong>Conversation Analysis</strong> to load English (Rahim Ahmed), Bengali (Nusrat Jahan), or Banglish (Tasnim Tabassum) samples, or paste/upload a transcript and click <strong>Analyze Conversation</strong>.',
+        'Inspect exact amber-highlighted transcript evidence, copy <strong>Simple / WhatsApp / Call Guide</strong> responses, and record human-in-the-loop review decisions (<strong>Confirm</strong>, <strong>Dismiss</strong>, <strong>Needs Review</strong>, <strong>Create Follow-up</strong>, or <strong>Escalate</strong>).',
+        'Explore <strong>Investor Understanding Map</strong>, <strong>Campaign Confusion Radar</strong>, <strong>Knowledge Base</strong>, and <strong>Review History</strong>.'
       ]
     },
     {
@@ -259,7 +257,11 @@
       btn.addEventListener('click', function () {
         var route = btn.getAttribute('data-route');
         closeMobileNav();
-        window.SIPCRM.App.navigate(route);
+        if (route === 'trustlens') {
+          window.SIPCRM.App.navigate('trustlens', null, 'default');
+        } else {
+          window.SIPCRM.App.navigate(route);
+        }
       });
     });
   }

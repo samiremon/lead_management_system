@@ -189,7 +189,8 @@
   };
 
   /* ---------- Module State ---------- */
-  var activeTab = 'analysis'; // analysis | map | radar | kb | history
+  var activeTab = null; // overview | analysis | map | radar | kb | history
+  var lastRenderedRole = null;
   var selectedLeadId = 'LD-1001';
   var selectedSource = 'Phone Call';
   var selectedSampleId = 'SAMPLE-EN';
@@ -197,6 +198,12 @@
   var currentAnalysis = null;
   var selectedResponseFmt = {}; // findingId -> simple|whatsapp|guide
   var historyFilter = 'All';
+
+  function getDefaultTabForRole(role) {
+    if (role === 'sales_rep') return 'analysis';
+    if (role === 'marketing_manager') return 'radar';
+    return 'overview'; // admin & sales_manager
+  }
 
   function render(container, requestedSubtab, requestedLeadId) {
     var state = window.SIPCRM.Store.getState();
@@ -207,13 +214,22 @@
     var tlLevel = P.getLevel(state.activeRole, 'trustlens'); // assigned | team | campaign | full
     var canEditKb = P.canEditKnowledgeBase(state.activeRole);
 
-    if (requestedSubtab) activeTab = requestedSubtab;
+    if (requestedSubtab === 'default') {
+      activeTab = getDefaultTabForRole(state.activeRole);
+    } else if (requestedSubtab) {
+      activeTab = requestedSubtab;
+    } else if (!activeTab || lastRenderedRole !== state.activeRole) {
+      activeTab = getDefaultTabForRole(state.activeRole);
+    }
+    lastRenderedRole = state.activeRole;
+
     if (tlLevel === 'campaign' && ['radar', 'kb'].indexOf(activeTab) === -1) {
       activeTab = 'radar';
     }
     if (tlLevel === 'assigned' && activeTab === 'radar') {
       activeTab = 'analysis';
     }
+
     if (requestedLeadId) {
       selectedLeadId = requestedLeadId;
       var matchedSample = state.trustLensSamples.find(function (s) { return s.leadId === requestedLeadId; });
@@ -239,12 +255,14 @@
         ]
       : (tlLevel === 'assigned'
         ? [
+            { id: 'overview', label: 'Overview' },
             { id: 'analysis', label: 'Conversation Analysis' },
             { id: 'map', label: 'Investor Understanding Map' },
             { id: 'kb', label: 'Knowledge Base', count: state.knowledgeBase.length },
             { id: 'history', label: 'Review History', count: state.trustLensHistory.length }
           ]
         : [
+            { id: 'overview', label: 'Overview' },
             { id: 'analysis', label: 'Conversation Analysis' },
             { id: 'map', label: 'Investor Understanding Map' },
             { id: 'radar', label: 'Campaign Confusion Radar' },
@@ -255,8 +273,11 @@
     container.innerHTML =
       '<div class="page-header">' +
       '  <div class="page-header-copy">' +
-      '    <h1 class="page-title">SIP TrustLens</h1>' +
-      '    <p class="page-subtitle">Detect investor misunderstandings with transcript evidence, guide compliance-safe responses, and spot campaign confusion</p>' +
+      '    <h1 class="page-title">TrustLens AI</h1>' +
+      '    <p class="page-subtitle">Investor Conversation Intelligence — detect misunderstandings, map clarity, and spot campaign confusion</p>' +
+      '  </div>' +
+      '  <div class="page-actions">' +
+      (tlLevel !== 'campaign' ? '<button type="button" class="btn btn-primary" id="tl-quick-analyze">' + UI.icon('trustlens', 15) + ' Analyze Conversation</button>' : '') +
       '  </div>' +
       '</div>' +
 
@@ -264,7 +285,7 @@
       '<div class="feature-brief-card">' +
       '  <div class="feature-brief-head">' +
       '    <span class="feature-brief-title">' + UI.icon('trustlens', 16) + ' What is SIP TrustLens?</span>' +
-      '    <span class="badge badge-teal">' + UI.icon('shield', 12) + ' Uses AI · Human-Reviewed</span>' +
+      '    <span class="badge badge-teal">' + UI.icon('shield', 12) + ' AI Intelligence · Human-Reviewed</span>' +
       '  </div>' +
       '  <p class="feature-brief-desc">SIP TrustLens uses AI to review retail investor conversations in English, Bengali, and Banglish—highlighting potential misunderstandings about SIP returns, market risks, withdrawals, or fees with exact supporting transcript quotes. It equips sales advisors with IDLC-approved explanations and surfaces recurring customer confusion across marketing campaigns.</p>' +
       '  <div class="feature-brief-pills">' +
@@ -283,8 +304,17 @@
 
       '<div id="tl-body"></div>';
 
+    var quickBtn = container.querySelector('#tl-quick-analyze');
+    if (quickBtn) {
+      quickBtn.onclick = function () {
+        activeTab = 'analysis';
+        render(container, 'analysis');
+      };
+    }
+
     var body = container.querySelector('#tl-body');
-    if (activeTab === 'analysis') renderAnalysisScreen(body, state, container);
+    if (activeTab === 'overview') renderOverviewDashboard(body, state, container, tlLevel);
+    else if (activeTab === 'analysis') renderAnalysisScreen(body, state, container);
     else if (activeTab === 'map') renderUnderstandingMapScreen(body, state, container);
     else if (activeTab === 'radar') renderConfusionRadarScreen(body, state);
     else if (activeTab === 'kb') renderKnowledgeBaseScreen(body, state, container, canEditKb);
@@ -294,6 +324,145 @@
       btn.onclick = function () {
         activeTab = btn.getAttribute('data-tl-tab');
         render(container, activeTab);
+      };
+    });
+  }
+
+  /* ---------- 0. TrustLens AI — Main Overview Dashboard ---------- */
+  function renderOverviewDashboard(mount, state, parentContainer, tlLevel) {
+    var S = window.SIPCRM.Store;
+    var UI = window.SIPCRM.UI;
+
+    var extraHistory = Math.max(0, state.trustLensHistory.length - 5);
+    var extraFollowups = Math.max(0, state.trustLensHistory.filter(function (h) { return h.reviewStatus === 'Follow-up Created'; }).length - 1);
+    var extraPending = Math.max(0, state.trustLensHistory.filter(function (h) { return h.reviewStatus === 'Needs Review'; }).length - 1);
+
+    var conversationsAnalyzed = 128 + extraHistory;
+    var knowledgeGapsDetected = 34 + extraHistory;
+    var needsHumanReview = 12 + extraPending;
+    var followupsCreated = 27 + extraFollowups;
+
+    var concerns = [
+      { label: 'Return expectations', pct: 42, color: '#C82027', note: 'Questions assuming guaranteed or fixed annual SIP returns' },
+      { label: 'Withdrawal conditions', pct: 28, color: '#D97706', note: 'Comparing SIP liquidity to fixed-term bank deposits (FDR)' },
+      { label: 'Market fluctuations', pct: 19, color: '#18181B', note: 'Uncertainty about unit values during short-term market dips' }
+    ];
+
+    var recentFindings = [
+      { leadId: 'LD-1001', name: 'Rahim Ahmed', status: 'Misconception detected', badgeCls: 'badge-danger', topic: 'Return expectations · English call' },
+      { leadId: 'LD-1002', name: 'Nusrat Jahan', status: 'Needs clarification', badgeCls: 'badge-warning', topic: 'Withdrawal conditions · Bengali WhatsApp' },
+      { leadId: 'LD-1003', name: 'Tanvir Hasan', status: 'Not discussed', badgeCls: 'badge-neutral', topic: 'Fees & charges · Onboarding check-in' }
+    ];
+
+    var canRadar = tlLevel !== 'assigned';
+
+    mount.innerHTML =
+      '<div class="kpi-grid-8" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px;">' +
+      '  <div class="kpi-card" data-tl-jump="analysis" role="button" tabindex="0">' +
+      '    <div class="kpi-label">Conversations Analyzed</div>' +
+      '    <div class="kpi-value num">' + conversationsAnalyzed + '</div>' +
+      '    <div class="kpi-foot"><span class="text-xs text-muted">EN · BN · Banglish</span><span class="text-xs">Analyze →</span></div>' +
+      '  </div>' +
+      '  <div class="kpi-card" data-tl-jump="map" role="button" tabindex="0">' +
+      '    <div class="kpi-label">Knowledge Gaps Detected</div>' +
+      '    <div class="kpi-value num text-strong">' + knowledgeGapsDetected + '</div>' +
+      '    <div class="kpi-foot"><span class="text-xs text-muted">Across 8 SIP topics</span><span class="text-xs">View Map →</span></div>' +
+      '  </div>' +
+      '  <div class="kpi-card is-alert" data-tl-jump="history|Needs Review" role="button" tabindex="0">' +
+      '    <div class="kpi-label">Needs Human Review</div>' +
+      '    <div class="kpi-value num text-danger">' + needsHumanReview + '</div>' +
+      '    <div class="kpi-foot"><span class="text-xs text-danger">Awaiting advisor check</span><span class="text-xs">Review →</span></div>' +
+      '  </div>' +
+      '  <div class="kpi-card is-confirmed" data-tl-jump="history|Follow-up Created" role="button" tabindex="0">' +
+      '    <div class="kpi-label">Follow-ups Created</div>' +
+      '    <div class="kpi-value num text-success">' + followupsCreated + '</div>' +
+      '    <div class="kpi-foot"><span class="text-xs text-success">Actioned by advisors</span><span class="text-xs">History →</span></div>' +
+      '  </div>' +
+      '</div>' +
+
+      '<div class="dashboard-grid-2">' +
+      '  <div class="card">' +
+      '    <div class="card-header">' +
+      '      <div><h2 class="card-title">Most observed investor concerns</h2><p class="card-subtitle">Share of analyzed conversations raising each SIP topic</p></div>' +
+      (canRadar ? '<button type="button" class="btn btn-ghost btn-sm" data-tl-jump="radar">Confusion Radar ' + UI.icon('arrowRight', 13) + '</button>' : '') +
+      '    </div>' +
+      '    <div class="card-body">' +
+      concerns.map(function (c) {
+        return '<div class="sip-compare-row">' +
+          '<div class="flex items-center justify-between"><span class="text-sm fw-500 text-strong">' + c.label + '</span><span class="mono fw-600 text-strong">' + c.pct + '%</span></div>' +
+          '<div class="progress-track" style="height:10px;"><div class="progress-fill" style="width:' + c.pct + '%;background:' + c.color + ';"></div></div>' +
+          '<span class="text-xs text-muted">' + c.note + '</span>' +
+          '</div>';
+      }).join('') +
+      '    </div>' +
+      '  </div>' +
+
+      '  <div class="card">' +
+      '    <div class="card-header">' +
+      '      <div><h2 class="card-title">Recent AI findings</h2><p class="card-subtitle">Click any investor to inspect transcript evidence and respond</p></div>' +
+      '      <button type="button" class="btn btn-ghost btn-sm" data-tl-jump="history">Review History ' + UI.icon('arrowRight', 13) + '</button>' +
+      '    </div>' +
+      '    <div class="card-body">' +
+      '      <div class="action-list">' +
+      recentFindings.map(function (rf) {
+        var lead = state.leads.find(function (l) { return l.id === rf.leadId; });
+        return '<div class="action-row" data-tl-open-lead="' + rf.leadId + '">' +
+          '<div class="flex items-center gap-3">' +
+          UI.companyLogoCircle(lead ? lead.company : 'Grameenphone', 32) +
+          '  <div>' +
+          '    <div class="action-row-title">' + S.escapeHtml(rf.name) + ' <span class="mono text-xs text-muted">' + rf.leadId + '</span></div>' +
+          '    <div class="action-row-meta">' + S.escapeHtml(rf.topic) + '</div>' +
+          '  </div>' +
+          '</div>' +
+          '<span class="badge ' + rf.badgeCls + '"><span class="badge-dot"></span>' + S.escapeHtml(rf.status) + '</span>' +
+          '</div>';
+      }).join('') +
+      '      </div>' +
+      '      <div class="text-xs text-muted mt-4 pt-3" style="border-top:1px solid var(--color-border);">Illustrative dashboard data. Every AI finding requires salesperson verification before closing.</div>' +
+      '    </div>' +
+      '  </div>' +
+      '</div>' +
+
+      '<div class="dashboard-grid-3">' +
+      '  <div class="card card-body flex-col gap-2" style="cursor:pointer;" data-tl-jump="analysis">' +
+      '    <div class="flex items-center justify-between"><span class="fw-600 text-strong">Conversation Analysis</span><span class="text-accent">' + UI.icon('arrowRight', 15) + '</span></div>' +
+      '    <p class="text-xs text-secondary">Select an investor, paste or upload a call/WhatsApp transcript, highlight misconceptions with evidence, and copy approved replies.</p>' +
+      '  </div>' +
+      '  <div class="card card-body flex-col gap-2" style="cursor:pointer;" data-tl-jump="map">' +
+      '    <div class="flex items-center justify-between"><span class="fw-600 text-strong">Investor Understanding Map</span><span class="text-accent">' + UI.icon('arrowRight', 15) + '</span></div>' +
+      '    <p class="text-xs text-secondary">Review each investor\'s verified SIP topics, unresolved questions, and next recommended topic to clarify.</p>' +
+      '  </div>' +
+      '  <div class="card card-body flex-col gap-2" style="cursor:pointer;" data-tl-jump="' + (canRadar ? 'radar' : 'kb') + '">' +
+      '    <div class="flex items-center justify-between"><span class="fw-600 text-strong">' + (canRadar ? 'Campaign Confusion Radar' : 'Approved Knowledge Base') + '</span><span class="text-accent">' + UI.icon('arrowRight', 15) + '</span></div>' +
+      '    <p class="text-xs text-secondary">' + (canRadar ? 'Identify recurring investor confusion patterns across marketing campaigns and jump straight to posters or landing pages.' : 'Browse IDLC-approved SIP educational articles and compliance talking points.') + '</p>' +
+      '  </div>' +
+      '</div>';
+
+    mount.querySelectorAll('[data-tl-jump]').forEach(function (el) {
+      el.onclick = function () {
+        var val = el.getAttribute('data-tl-jump');
+        var parts = val.split('|');
+        activeTab = parts[0];
+        if (parts[1]) historyFilter = parts[1];
+        render(parentContainer, activeTab);
+      };
+    });
+
+    mount.querySelectorAll('[data-tl-open-lead]').forEach(function (row) {
+      row.onclick = function () {
+        var lid = row.getAttribute('data-tl-open-lead');
+        selectedLeadId = lid;
+        var samp = state.trustLensSamples.find(function (s) { return s.leadId === lid; });
+        if (samp) {
+          selectedSampleId = samp.id;
+          draftTranscript = samp.transcript;
+          selectedSource = samp.source;
+          currentAnalysis = window.SIPCRM.AIProvider.analyzeTranscript(draftTranscript, lid, samp.source, state);
+          activeTab = 'analysis';
+          render(parentContainer, 'analysis', lid);
+        } else {
+          window.SIPCRM.App.navigate('lead-detail', lid, 'trustlens');
+        }
       };
     });
   }
