@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lead Lifecycle — IDLC SIP Workspace</title>
+  <style>
+    body{font-family:'IBM Plex Sans',-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#F5F7FA;color:#1F2937;margin:0;line-height:1.6}
+    .wrap{max-width:1000px;margin:0 auto;padding:40px 24px 64px}
+    .doc-header{background:#142B4A;color:#fff;padding:28px 32px;border-radius:12px;margin-bottom:28px}
+    .doc-header h1{margin:0 0 6px;font-size:26px;font-weight:500}
+    .doc-header p{margin:0;color:#CBD5E1;font-size:14px}
+    .card{background:#fff;border:1px solid #E5EAF0;border-radius:12px;padding:24px 28px;margin-bottom:20px}
+    h2{font-size:18px;color:#111827;margin:0 0 12px;border-bottom:1px solid #E5EAF0;padding-bottom:8px}
+    .step-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    .step{border:1px solid #E5EAF0;border-radius:10px;padding:14px 16px;background:#F8FAFC}
+    .step-num{font-family:monospace;font-size:12px;color:#0F766E;font-weight:600}
+    .step h3{margin:4px 0 6px;font-size:15px;color:#111827}
+    .step p{margin:0;font-size:13px;color:#4B5565}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{text-align:left;padding:10px;border-bottom:1px solid #E5EAF0}
+    th{background:#F8FAFC;color:#64748B}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="doc-header">
+      <h1>Retail SIP Lead Lifecycle Specification</h1>
+      <p>End-to-end journey from capture and deduplication through 11 onboarding milestones and Momentum recovery</p>
+    </div>
+
+    <div class="card">
+      <h2>1. End-to-End Flow Diagram</h2>
+      <svg viewBox="0 0 920 130" width="100%" role="img" aria-label="Lead lifecycle flow diagram">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748B"/></marker></defs>
+        <g font-family="Arial, sans-serif" font-size="11" text-anchor="middle">
+          <rect x="10" y="34" width="110" height="54" rx="8" fill="#EEF2F7" stroke="#142B4A"/><text x="65" y="58" font-weight="600" fill="#142B4A">1. Capture</text><text x="65" y="74" fill="#64748B">&amp; Deduplicate</text>
+          <line x1="120" y1="61" x2="146" y2="61" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr)"/>
+          <rect x="150" y="34" width="110" height="54" rx="8" fill="#EEF2F7" stroke="#142B4A"/><text x="205" y="58" font-weight="600" fill="#142B4A">2. Assign</text><text x="205" y="74" fill="#64748B">&amp; Prioritize</text>
+          <line x1="260" y1="61" x2="286" y2="61" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr)"/>
+          <rect x="290" y="34" width="120" height="54" rx="8" fill="#EEF2F7" stroke="#142B4A"/><text x="350" y="58" font-weight="600" fill="#142B4A">3. Consult</text><text x="350" y="74" fill="#64748B">TrustLens Check</text>
+          <line x1="410" y1="61" x2="436" y2="61" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr)"/>
+          <rect x="440" y="34" width="126" height="54" rx="8" fill="#FEF7EC" stroke="#D97706"/><text x="503" y="58" font-weight="600" fill="#B45309">4. KYC &amp; Mandate</text><text x="503" y="74" fill="#92400E">Momentum SLA</text>
+          <line x1="566" y1="61" x2="592" y2="61" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr)"/>
+          <rect x="596" y="34" width="134" height="54" rx="8" fill="#FEF7EC" stroke="#D97706"/><text x="663" y="58" font-weight="600" fill="#B45309">5. 1st Installment</text><text x="663" y="74" fill="#92400E">Debit Confirmed</text>
+          <line x1="730" y1="61" x2="756" y2="61" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr)"/>
+          <rect x="760" y="34" width="146" height="54" rx="8" fill="#EBF7F6" stroke="#0D9488" stroke-width="2"/><text x="833" y="58" font-weight="600" fill="#0F766E">6. Active SIP</text><text x="833" y="74" fill="#0F766E">Confirmed Volume</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2>2. Lifecycle Phases Explained</h2>
+      <div class="step-grid">
+        <div class="step"><span class="step-num">PHASE 01</span><h3>Lead Creation &amp; Deduplication</h3><p>Captured via Landing Page, Facebook, Email, Referral, Walk-in, Partner, Phone, or Manual entry. Normalized Bangladeshi phone (+8801XXXXXXXXX) and lowercase email are checked before creation so duplicates are surfaced for review/merge rather than silently created.</p></div>
+        <div class="step"><span class="step-num">PHASE 02</span><h3>Rule-Based Assignment &amp; Priority</h3><p>Assigned via Round-robin, Workload-based, or Manual policy with full assignment history and audit logging. Priority (Critical/High/Medium/Low) is calculated from transparent operational factors (callback request, overdue follow-up, SLA stall, response age).</p></div>
+        <div class="step"><span class="step-num">PHASE 03</span><h3>Sales Pipeline &amp; Qualification</h3><p>Progresses through New → Contact Attempted → Contacted → Interested → Qualified. TrustLens verifies that the investor understands market-linked risk and SIP mechanics before application.</p></div>
+        <div class="step"><span class="step-num">PHASE 04</span><h3>Application &amp; KYC Verification</h3><p>Application Started → KYC Submitted → KYC Verified. Missing NID scans or bank cheque leaves trigger RULE 2 recovery tasks if stalled beyond configured days.</p></div>
+        <div class="step"><span class="step-num">PHASE 05</span><h3>Bank Mandate &amp; First Installment</h3><p>Mandate Setup Pending → Mandate Activated → First Installment Pending → First Installment Confirmed. Delays trigger RULE 3 / RULE 4; failed debits trigger RULE 6 urgent payment recovery.</p></div>
+        <div class="step"><span class="step-num">PHASE 06</span><h3>Confirmed Active SIP &amp; Escalation</h3><p>Only after first installment confirmation does monthly contribution move from Potential Intent to Confirmed Activated Monthly SIP. Repeated stalls or 3+ unanswered attempts escalate to Sales Manager (RULE 5).</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Separation of Sales Stages vs. Onboarding Milestones</h2>
+      <table>
+        <thead><tr><th>CRM Sales Stage</th><th>Corresponding Onboarding Milestones</th><th>Momentum SLA Watch</th></tr></thead>
+        <tbody>
+          <tr><td>New / Contact Attempted</td><td>01 Lead Captured → 02 Contact Established</td><td>RULE 1 (First response SLA) &amp; RULE 5 (3+ failed attempts)</td></tr>
+          <tr><td>Contacted / Interested / Qualified</td><td>03 Interest Confirmed</td><td>TrustLens clarification check before application</td></tr>
+          <tr><td>Application Started / KYC Pending</td><td>04 Application Started → 05 KYC Submitted → 06 KYC Verified</td><td>RULE 2 (KYC pending &gt; 3 days)</td></tr>
+          <tr><td>Mandate Pending</td><td>07 Mandate Setup Pending → 08 Mandate Activated</td><td>RULE 3 (Mandate pending &gt; 3 days)</td></tr>
+          <tr><td>First Installment Pending</td><td>09 First Installment Pending → 10 First Installment Confirmed</td><td>RULE 4 (Pending &gt; 2 days) &amp; RULE 6 (Payment failure)</td></tr>
+          <tr><td>Active SIP</td><td>11 Active SIP</td><td>Counted as Confirmed Activated Monthly SIP</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

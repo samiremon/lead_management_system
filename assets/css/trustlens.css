@@ -1,0 +1,131 @@
+/* ==========================================================================
+   SIP TrustLens — AI Conversation Intelligence & Campaign Confusion Radar
+   ========================================================================== */
+
+.demo-ai-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-navy-soft);
+  border: 1px solid #CFDCEB;
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.trustlens-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.transcript-box {
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  color: var(--color-text);
+}
+
+.transcript-highlight {
+  background: #FEF3C7;
+  color: #78350F;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border-bottom: 2px solid var(--color-warning);
+}
+
+.finding-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.finding-card + .finding-card {
+  margin-top: var(--space-3);
+}
+
+.finding-evidence-quote {
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface-subtle);
+  padding: 8px 12px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-strong);
+}
+
+.response-format-box {
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.response-text-body {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  line-height: 1.55;
+  white-space: pre-line;
+  margin-top: var(--space-2);
+}
+
+/* Understanding Map Topic Matrix */
+.topic-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.topic-row-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.topic-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* Campaign Confusion Radar */
+.radar-campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.radar-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.radar-stat-big {
+  font-size: 30px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  color: var(--color-navy);
+  line-height: 1.1;
+}

@@ -1,0 +1,236 @@
+/* ==========================================================================
+   Overview Dashboard Styles
+   ========================================================================== */
+
+.quick-actions-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.kpi-grid-8 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.kpi-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-card.is-confirmed {
+  border-left: 3px solid var(--color-accent);
+}
+
+.kpi-card.is-alert {
+  border-left: 3px solid var(--color-danger);
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.kpi-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.kpi-value {
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--color-text-strong);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.kpi-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.kpi-delta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.kpi-delta.up { color: var(--color-success-ink); }
+.kpi-delta.down { color: var(--color-danger-ink); }
+.kpi-delta.flat { color: var(--color-text-muted); }
+
+/* Dashboard Asymmetric Chart Grid (Hierarchy: wide primary chart + companion) */
+.dashboard-grid-primary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.dashboard-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.dashboard-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+/* Funnel Horizontal Rows */
+.funnel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.funnel-row {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.funnel-bar-track {
+  height: 22px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  position: relative;
+}
+
+.funnel-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background: var(--color-navy);
+  transition: width var(--dur-mid) var(--ease-standard);
+}
+
+.funnel-bar-fill.is-active {
+  background: var(--color-accent);
+}
+
+/* Donut + Legend Split */
+.donut-layout {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.donut-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.donut-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 18px;
+}
+
+.donut-legend-row > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.donut-legend-row > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Actionable Feed Rows */
+.action-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.action-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.action-row:first-child {
+  padding-top: 0;
+}
+
+.action-row:hover .action-row-title {
+  color: var(--color-accent-ink);
+}
+
+.action-row-title {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-strong);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.action-row-meta {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+/* Comparison SIP Bars */
+.sip-compare-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sip-compare-row:first-child { padding-top: 0; }
+.sip-compare-row:last-child { border-bottom: none; padding-bottom: 0; }

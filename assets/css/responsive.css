@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Responsive Breakpoints — 1440px, 1366px, 1024px Tablet, 768px & 375px Mobile
+   ========================================================================== */
+
+@media (max-width: 1380px) {
+  .main-content {
+    padding: var(--space-5);
+  }
+
+  .kpi-grid-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .kpi-value {
+    font-size: 22px;
+  }
+
+  .trustlens-workbench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .trustlens-workbench > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .filters-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1140px) {
+  .dashboard-grid-primary,
+  .dashboard-grid-2,
+  .dashboard-grid-3,
+  .detail-grid-2,
+  .recovery-queue-grid,
+  .builder-layout,
+  .reports-layout,
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .momentum-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .radar-campaign-grid,
+  .poster-grid,
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .builder-sidebar {
+    max-height: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    transform: translateX(-100%);
+    width: var(--sidebar-width) !important;
+  }
+
+  .app-shell.mobile-nav-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .app-shell.mobile-nav-open .sidebar-backdrop {
+    display: block;
+  }
+
+  .main-wrapper,
+  .app-shell.sidebar-collapsed .main-wrapper {
+    margin-left: 0;
+  }
+
+  .topbar {
+    padding: 0 var(--space-4);
+  }
+
+  .topbar-center {
+    display: none;
+  }
+
+  .kpi-grid-8 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wizard-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding: var(--space-4);
+  }
+
+  .kpi-grid-8,
+  .momentum-kpi-grid,
+  .radar-campaign-grid,
+  .poster-grid,
+  .team-grid,
+  .form-grid,
+  .form-grid.cols-3,
+  .info-kv-grid,
+  .topic-map-grid,
+  .recovery-meta-grid,
+  .trustlens-workbench,
+  .donut-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .funnel-row {
+    grid-template-columns: 112px minmax(0, 1fr) 72px;
+  }
+
+  .role-switcher-wrap .role-select {
+    max-width: 132px;
+  }
+
+  .profile-btn-name {
+    display: none;
+  }
+
+  .demo-guide-label {
+    display: none;
+  }
+
+  .breadcrumbs {
+    display: none;
+  }
+
+  .toast-stack {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+
+  .popover-menu.wide {
+    width: calc(100vw - 32px);
+    right: -48px;
+  }
+
+  .modal-overlay {
+    padding: var(--space-3);
+  }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technical Architecture — IDLC SIP Workspace</title>
+  <style>
+    body{font-family:'IBM Plex Sans',-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#F5F7FA;color:#1F2937;margin:0;line-height:1.6}
+    .wrap{max-width:1000px;margin:0 auto;padding:40px 24px 64px}
+    .doc-header{background:#142B4A;color:#fff;padding:28px 32px;border-radius:12px;margin-bottom:28px}
+    .doc-header h1{margin:0 0 6px;font-size:26px;font-weight:500}
+    .doc-header p{margin:0;color:#CBD5E1;font-size:14px}
+    .card{background:#fff;border:1px solid #E5EAF0;border-radius:12px;padding:24px 28px;margin-bottom:20px}
+    h2{font-size:18px;color:#111827;margin:0 0 12px;border-bottom:1px solid #E5EAF0;padding-bottom:8px}
+    ul{margin:0;padding-left:20px}
+    li{margin-bottom:6px;font-size:14px;color:#374151}
+    code{background:#F1F4F8;padding:2px 5px;border-radius:4px;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="doc-header">
+      <h1>Technical Architecture &amp; Production Blueprint</h1>
+      <p>Prototype Frontend Architecture + Proposed Production Backend, Gemini/RAG Integration, Security &amp; Audit Boundaries</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Prototype Frontend Architecture (Zero-Build, file:// Ready)</h2>
+      <ul>
+        <li><strong>Stack:</strong> Semantic HTML5, modular CSS3 design tokens (<code>variables.css</code> + 10 domain stylesheets), and Vanilla JavaScript organized cleanly under the <code>window.SIPCRM</code> namespace.</li>
+        <li><strong>Single Shared Store:</strong> <code>storage.js</code> provides a centralized reactive state store backed by <code>localStorage</code> with automatic fallback to in-memory state if browser storage is restricted.</li>
+        <li><strong>Self-Contained Visuals:</strong> All icons and charts (line trend, funnel, donut, stacked bar, activation rail, SVG posters) render natively via inline SVG with zero external CDN runtime dependencies.</li>
+        <li><strong>Extensible AI Provider Abstraction:</strong> <code>window.SIPCRM.AIProvider</code> isolates TrustLens analysis from UI code so swapping Demo AI Mode for a secure backend API requires changing only the provider transport.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Proposed Production Backend Architecture</h2>
+      <svg viewBox="0 0 920 220" width="100%" role="img" aria-label="Production architecture diagram">
+        <g font-family="Arial, sans-serif" font-size="11" text-anchor="middle">
+          <rect x="16" y="24" width="170" height="72" rx="8" fill="#EEF2F7" stroke="#142B4A"/><text x="101" y="52" font-weight="600" fill="#142B4A">Web CRM Frontend</text><text x="101" y="70" fill="#64748B">Role-based SPA / TLS 1.3</text>
+          <rect x="230" y="24" width="190" height="72" rx="8" fill="#142B4A"/><text x="325" y="52" font-weight="600" fill="#FFFFFF">API Gateway &amp; Auth</text><text x="325" y="70" fill="#CBD5E1">SSO / RBAC / Rate Limits</text>
+          <rect x="466" y="16" width="200" height="44" rx="8" fill="#EBF7F6" stroke="#0D9488"/><text x="566" y="42" font-weight="600" fill="#0F766E">CRM &amp; Momentum Service</text>
+          <rect x="466" y="76" width="200" height="44" rx="8" fill="#EBF7F6" stroke="#0D9488"/><text x="566" y="102" font-weight="600" fill="#0F766E">TrustLens AI + RAG Service</text>
+          <rect x="466" y="136" width="200" height="44" rx="8" fill="#FEF7EC" stroke="#D97706"/><text x="566" y="162" font-weight="600" fill="#B45309">Onboarding / Payment Bridge</text>
+          <rect x="712" y="16" width="190" height="54" rx="8" fill="#F8FAFC" stroke="#64748B"/><text x="807" y="40" font-weight="600" fill="#111827">PostgreSQL + pgvector</text><text x="807" y="56" fill="#64748B">Transactional + Approved KB</text>
+          <rect x="712" y="88" width="190" height="54" rx="8" fill="#F8FAFC" stroke="#64748B"/><text x="807" y="112" font-weight="600" fill="#111827">Gemini API (Server-Side)</text><text x="807" y="128" fill="#64748B">Structured JSON Schema</text>
+          <rect x="712" y="160" width="190" height="44" rx="8" fill="#F8FAFC" stroke="#64748B"/><text x="807" y="186" font-weight="600" fill="#111827">Immutable Audit Log</text>
+          <line x1="186" y1="60" x2="230" y2="60" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="420" y1="60" x2="466" y2="38" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="420" y1="60" x2="466" y2="98" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="420" y1="60" x2="466" y2="158" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="666" y1="38" x2="712" y2="38" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="666" y1="98" x2="712" y2="112" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="666" y1="158" x2="712" y2="182" stroke="#64748B" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2>3. Production Gemini + RAG Integration for SIP TrustLens</h2>
+      <ul>
+        <li><strong>Secret Isolation:</strong> Gemini API keys live strictly in server-side secret managers (never in browser JS).</li>
+        <li><strong>Approved RAG Knowledge Grounding:</strong> Investor transcripts are analyzed alongside versioned, compliance-approved IDLC product documents indexed in <code>pgvector</code>. If retrieval confidence falls below threshold, the response falls back to <em>"Product information requires verification. Please consult the approved product documentation."</em></li>
+        <li><strong>Structured JSON Output &amp; Evidence Enforcement:</strong> Gemini is invoked with strict structured output schemas requiring exact verbatim <code>evidence_quote</code> spans from the transcript, <code>finding_type</code>, <code>confidence</code>, and <code>kb_article_id</code>.</li>
+        <li><strong>Human-in-the-Loop &amp; Privacy:</strong> PII is redacted prior to aggregated Campaign Confusion Radar analytics. Every salesperson decision (Confirm/Dismiss/Follow-up) writes an immutable audit event.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>4. Security, Integration Boundaries &amp; Audit Logging</h2>
+      <ul>
+        <li><strong>KYC &amp; Payment Boundaries:</strong> The CRM never stores raw bank credentials or executes debits directly. Instead, it receives signed status webhooks (<code>kyc.verified</code>, <code>mandate.activated</code>, <code>installment.confirmed</code>, <code>installment.failed</code>) from core onboarding/payment systems to advance the 11-stage Momentum rail.</li>
+        <li><strong>Role-Based Access Control (RBAC):</strong> Sales Representatives access only assigned leads; Sales Managers view team queues and escalations; Marketing Managers access aggregated non-PII confusion insights and campaign builders; Administrators govern SLAs and KB approvals.</li>
+        <li><strong>Immutable Audit Trail:</strong> Every lead creation, duplicate merge, assignment change, stage transition, milestone completion, consent update, and TrustLens review decision is logged with actor, timestamp, and before/after payload.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

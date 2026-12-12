@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database Design — IDLC SIP Workspace</title>
+  <style>
+    body{font-family:'IBM Plex Sans',-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#F5F7FA;color:#1F2937;margin:0;line-height:1.6}
+    .wrap{max-width:1020px;margin:0 auto;padding:40px 24px 64px}
+    .doc-header{background:#142B4A;color:#fff;padding:28px 32px;border-radius:12px;margin-bottom:28px}
+    .doc-header h1{margin:0 0 6px;font-size:26px;font-weight:500}
+    .doc-header p{margin:0;color:#CBD5E1;font-size:14px}
+    .card{background:#fff;border:1px solid #E5EAF0;border-radius:12px;padding:24px 28px;margin-bottom:20px}
+    h2{font-size:18px;color:#111827;margin:0 0 12px;border-bottom:1px solid #E5EAF0;padding-bottom:8px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #E5EAF0}
+    th{background:#F8FAFC;color:#64748B}
+    code{background:#F1F4F8;padding:1px 5px;border-radius:4px;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="doc-header">
+      <h1>Logical Database Design &amp; ER Diagram</h1>
+      <p>13 interconnected relational entities maintaining strict referential integrity across CRM, Momentum Engine, and TrustLens</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Entity-Relationship Diagram (Core Schema)</h2>
+      <svg viewBox="0 0 940 310" width="100%" role="img" aria-label="Entity Relationship Diagram">
+        <g font-family="Arial, sans-serif" font-size="11">
+          <!-- Users -->
+          <rect x="20" y="20" width="170" height="82" rx="8" fill="#FFFFFF" stroke="#142B4A" stroke-width="1.5"/>
+          <rect x="20" y="20" width="170" height="24" rx="8" fill="#142B4A"/><text x="105" y="36" fill="#fff" text-anchor="middle" font-weight="600">users</text>
+          <text x="30" y="58" fill="#111827">PK user_id</text><text x="30" y="74" fill="#4B5565">code, name, role, territory</text><text x="30" y="90" fill="#4B5565">email, active</text>
+
+          <!-- Leads -->
+          <rect x="270" y="20" width="210" height="122" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+          <rect x="270" y="20" width="210" height="24" rx="8" fill="#0D9488"/><text x="375" y="36" fill="#fff" text-anchor="middle" font-weight="600">leads (Core Entity)</text>
+          <text x="280" y="58" fill="#111827">PK lead_id</text>
+          <text x="280" y="74" fill="#4B5565">FK assigned_to → users</text>
+          <text x="280" y="90" fill="#4B5565">FK campaign_id → campaigns</text>
+          <text x="280" y="106" fill="#4B5565">phone_norm (UNIQUE), email</text>
+          <text x="280" y="122" fill="#4B5565">monthly_intent, activated_sip</text>
+          <text x="280" y="136" fill="#4B5565">stage, consent_to_contact</text>
+
+          <!-- Campaigns -->
+          <rect x="570" y="20" width="175" height="86" rx="8" fill="#FFFFFF" stroke="#142B4A" stroke-width="1.5"/>
+          <rect x="570" y="20" width="175" height="24" rx="8" fill="#142B4A"/><text x="657" y="36" fill="#fff" text-anchor="middle" font-weight="600">campaigns</text>
+          <text x="580" y="58" fill="#111827">PK campaign_id</text><text x="580" y="74" fill="#4B5565">name, objective, status</text><text x="580" y="90" fill="#4B5565">FK landing_page_id, poster_id</text>
+
+          <!-- Landing Pages / Assets -->
+          <rect x="775" y="20" width="145" height="86" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+          <rect x="775" y="20" width="145" height="24" rx="8" fill="#475569"/><text x="847" y="36" fill="#fff" text-anchor="middle" font-weight="600">assets &amp; pages</text>
+          <text x="785" y="58" fill="#111827">landing_pages</text><text x="785" y="74" fill="#4B5565">campaign_assets</text><text x="785" y="90" fill="#4B5565">(posters &amp; metadata)</text>
+
+          <!-- Follow-ups & Activities -->
+          <rect x="20" y="180" width="195" height="96" rx="8" fill="#FFFFFF" stroke="#142B4A" stroke-width="1.5"/>
+          <rect x="20" y="180" width="195" height="24" rx="8" fill="#142B4A"/><text x="117" y="196" fill="#fff" text-anchor="middle" font-weight="600">tasks &amp; activities</text>
+          <text x="30" y="218" fill="#111827">PK task_id / activity_id</text><text x="30" y="234" fill="#4B5565">FK lead_id, assigned_to</text><text x="30" y="250" fill="#4B5565">type, due_date, status</text><text x="30" y="266" fill="#4B5565">triggered_by_rule_id</text>
+
+          <!-- Investor Milestones & Recovery Rules -->
+          <rect x="270" y="185" width="210" height="96" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+          <rect x="270" y="185" width="210" height="24" rx="8" fill="#D97706"/><text x="375" y="201" fill="#fff" text-anchor="middle" font-weight="600">investor_milestones</text>
+          <text x="280" y="223" fill="#111827">PK milestone_record_id</text><text x="280" y="239" fill="#4B5565">FK lead_id, milestone_key</text><text x="280" y="255" fill="#4B5565">status, started_at, completed_at</text><text x="280" y="271" fill="#4B5565">health, days_in_milestone</text>
+
+          <!-- TrustLens Analyses & Findings -->
+          <rect x="540" y="180" width="210" height="106" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+          <rect x="540" y="180" width="210" height="24" rx="8" fill="#0D9488"/><text x="645" y="196" fill="#fff" text-anchor="middle" font-weight="600">trustlens_findings</text>
+          <text x="550" y="218" fill="#111827">PK finding_id</text><text x="550" y="234" fill="#4B5565">FK lead_id, analysis_id, kb_id</text><text x="550" y="250" fill="#4B5565">finding_type, evidence_quote</text><text x="550" y="266" fill="#4B5565">confidence, review_status</text>
+
+          <!-- Knowledge Base & Audit Events -->
+          <rect x="775" y="180" width="145" height="96" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+          <rect x="775" y="180" width="145" height="24" rx="8" fill="#475569"/><text x="847" y="196" fill="#fff" text-anchor="middle" font-weight="600">kb &amp; audit_events</text>
+          <text x="785" y="218" fill="#111827">knowledge_articles</text><text x="785" y="234" fill="#4B5565">recovery_rules</text><text x="785" y="250" fill="#4B5565">audit_events (append)</text>
+
+          <!-- Connectors -->
+          <line x1="190" y1="60" x2="270" y2="60" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="480" y1="60" x2="570" y2="60" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="745" y1="60" x2="775" y2="60" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="375" y1="142" x2="375" y2="185" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="310" y1="142" x2="150" y2="180" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="440" y1="142" x2="610" y2="180" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="750" y1="228" x2="775" y2="228" stroke="#64748B" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2>2. Logical Entities Summary</h2>
+      <table>
+        <thead><tr><th>Entity</th><th>Primary Key</th><th>Key Relationships</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>leads</code></td><td><code>lead_id</code></td><td>Belongs to <code>users</code>, optional <code>campaigns</code> &amp; <code>landing_pages</code></td><td>Master retail investor profile, SIP intent, confirmed SIP, consent, stage</td></tr>
+          <tr><td><code>users</code></td><td><code>user_id</code></td><td>Has many <code>leads</code>, <code>tasks</code>, <code>activities</code></td><td>Sales executives, managers, marketing, and administrators</td></tr>
+          <tr><td><code>activities</code></td><td><code>activity_id</code></td><td>Belongs to <code>leads</code> and <code>users</code></td><td>Chronological communication &amp; lifecycle audit trail</td></tr>
+          <tr><td><code>followup_tasks</code></td><td><code>task_id</code></td><td>Belongs to <code>leads</code>, <code>users</code>, optional <code>recovery_rules</code></td><td>Actionable daily reminders and SLA recovery tasks</td></tr>
+          <tr><td><code>investor_milestones</code></td><td><code>milestone_id</code></td><td>Belongs to <code>leads</code></td><td>11-stage onboarding state, start/complete timestamps, SLA health</td></tr>
+          <tr><td><code>recovery_rules</code></td><td><code>rule_id</code></td><td>Referenced by <code>followup_tasks</code></td><td>Configurable SLA trigger thresholds &amp; escalation targets</td></tr>
+          <tr><td><code>trustlens_analyses</code> &amp; <code>ai_findings</code></td><td><code>finding_id</code></td><td>Belongs to <code>leads</code>, references <code>knowledge_articles</code></td><td>Transcript excerpts, findings, confidence, human review decisions</td></tr>
+          <tr><td><code>campaigns</code>, <code>campaign_assets</code>, <code>landing_pages</code></td><td><code>campaign_id</code> / <code>poster_id</code> / <code>lp_id</code></td><td>Linked to <code>leads</code> &amp; Confusion Radar</td><td>Marketing assets, attribution, and simulated engagement stats</td></tr>
+          <tr><td><code>audit_events</code></td><td><code>audit_id</code></td><td>Actor + Entity + Action</td><td>Append-only compliance and operational governance log</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>3. Production Database Recommendations</h2>
+      <ul>
+        <li><strong>Engine:</strong> PostgreSQL 16+ with <code>pgvector</code> extension for TrustLens approved Knowledge Base embeddings.</li>
+        <li><strong>Deduplication Indexes:</strong> Unique partial index on normalized phone <code>(phone_normalized)</code> and case-insensitive index on <code>LOWER(email)</code>.</li>
+        <li><strong>Data Governance:</strong> Encrypt PII columns (phone, email, NID verification references) at rest using KMS-managed keys; enforce row-level security (RLS) by sales representative territory.</li>
+        <li><strong>Complete Field Catalog:</strong> See <code>docs/lead-field-list.xlsx</code> for all 7 entity worksheets with data types, validation rules, and examples.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
