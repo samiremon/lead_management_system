@@ -29,7 +29,10 @@
     var state = window.SIPCRM.Store.getState();
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
-    if (requestedSection) activeSection = requestedSection;
+    var allowedIds = window.SIPCRM.Permissions.getAllowedSettingsSections(state.activeRole);
+    var visibleSections = SECTIONS.filter(function (s) { return allowedIds.indexOf(s.id) !== -1; });
+    if (requestedSection && allowedIds.indexOf(requestedSection) !== -1) activeSection = requestedSection;
+    if (allowedIds.indexOf(activeSection) === -1 && visibleSections.length) activeSection = visibleSections[0].id;
 
     container.innerHTML =
       '<div class="page-header">' +
@@ -42,7 +45,7 @@
       '<div class="settings-layout">' +
       '  <div class="card">' +
       '    <div class="report-nav-list">' +
-      SECTIONS.map(function (sec) {
+      visibleSections.map(function (sec) {
         return '<button type="button" class="report-nav-item ' + (activeSection === sec.id ? 'active' : '') + '" data-set-sec="' + sec.id + '">' + sec.label + '</button>';
       }).join('') +
       '    </div>' +

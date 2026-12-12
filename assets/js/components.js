@@ -62,6 +62,9 @@
   function toast(message, type) {
     var root = document.getElementById('toast-stack');
     if (!root) return;
+    while (root.children.length >= 2) {
+      root.removeChild(root.firstChild);
+    }
     var el = document.createElement('div');
     el.className = 'toast ' + (type || 'info');
     el.setAttribute('role', 'status');
@@ -424,6 +427,80 @@
     }
   });
 
+  /* ---------- Circular Company Logo Badge & Circular User Profile Avatar ---------- */
+  var COMPANY_COLOR_MAP = {
+    'Grameenphone': { code: 'GP', bg: '#0078CF', fg: '#FFFFFF' },
+    'bKash Limited': { code: 'bK', bg: '#D12053', fg: '#FFFFFF' },
+    'Square Pharma': { code: 'SQ', bg: '#0F5132', fg: '#FFFFFF' },
+    'BRAC': { code: 'BR', bg: '#EC008C', fg: '#FFFFFF' },
+    'Unilever Bangladesh': { code: 'UL', bg: '#1F36C7', fg: '#FFFFFF' },
+    'City Bank': { code: 'CB', bg: '#B91C1C', fg: '#FFFFFF' },
+    'Robi Axiata': { code: 'RB', bg: '#DC2626', fg: '#FFFFFF' },
+    'PRAN-RFL Group': { code: 'PR', bg: '#15803D', fg: '#FFFFFF' },
+    'Walton Hi-Tech': { code: 'WL', bg: '#0369A1', fg: '#FFFFFF' },
+    'ACI Limited': { code: 'AC', bg: '#1D4ED8', fg: '#FFFFFF' },
+    'Eastern Bank': { code: 'EB', bg: '#0E7490', fg: '#FFFFFF' },
+    'Beximco Group': { code: 'BX', bg: '#334155', fg: '#FFFFFF' },
+    'Pathao Limited': { code: 'PT', bg: '#E11D48', fg: '#FFFFFF' },
+    'ShopUp': { code: 'SU', bg: '#EA580C', fg: '#FFFFFF' },
+    'Renata Limited': { code: 'RN', bg: '#047857', fg: '#FFFFFF' },
+    'Berger Paints BD': { code: 'BP', bg: '#2563EB', fg: '#FFFFFF' },
+    'BSRM Steels': { code: 'BS', bg: '#991B1B', fg: '#FFFFFF' },
+    'Apex Footwear': { code: 'AP', bg: '#18181B', fg: '#FFFFFF' },
+    'Meghna Group': { code: 'MG', bg: '#0F766E', fg: '#FFFFFF' },
+    'Marico Bangladesh': { code: 'MR', bg: '#0284C7', fg: '#FFFFFF' },
+    'Chaldal Limited': { code: 'CD', bg: '#CA8A04', fg: '#FFFFFF' },
+    'Nestle Bangladesh': { code: 'NS', bg: '#374151', fg: '#FFFFFF' },
+    'Standard Chartered BD': { code: 'SC', bg: '#166534', fg: '#FFFFFF' },
+    'Olympic Industries': { code: 'OL', bg: '#7C2D12', fg: '#FFFFFF' }
+  };
+
+  function companyLogoCircle(companyName, size) {
+    var s = size || 32;
+    var name = companyName || 'Independent';
+    var info = COMPANY_COLOR_MAP[name];
+    if (!info) {
+      var words = name.trim().split(/\s+/);
+      var code = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+      info = { code: code || 'CO', bg: '#3F3F46', fg: '#FFFFFF' };
+    }
+    var fontSize = Math.round(s * 0.36);
+    return '<span class="entity-circle-avatar" style="width:' + s + 'px;height:' + s + 'px;" title="' + window.SIPCRM.Store.escapeHtml(name) + '">' +
+      '<svg width="' + s + '" height="' + s + '" viewBox="0 0 36 36" aria-hidden="true">' +
+      '  <circle cx="18" cy="18" r="17" fill="' + info.bg + '" stroke="rgba(0,0,0,0.08)" stroke-width="1"/>' +
+      '  <circle cx="18" cy="18" r="14.5" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="0.9"/>' +
+      '  <text x="18" y="22" text-anchor="middle" fill="' + info.fg + '" font-family="IBM Plex Sans, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="0.02em">' + window.SIPCRM.Store.escapeHtml(info.code) + '</text>' +
+      '</svg>' +
+      '</span>';
+  }
+
+  function userAvatarCircle(name, seed, size) {
+    var s = size || 32;
+    var palettes = [
+      { bg: '#27272A', coat: '#C82027', skin: '#F3D2B8' },
+      { bg: '#1E293B', coat: '#0F766E', skin: '#E9C2A6' },
+      { bg: '#3F3F46', coat: '#B45309', skin: '#F1CFB3' },
+      { bg: '#18181B', coat: '#1D4ED8', skin: '#E6BD9E' },
+      { bg: '#2E2A2B', coat: '#15803D', skin: '#F4D5BC' }
+    ];
+    var hash = 0;
+    var str = String(seed || name || 'U');
+    for (var i = 0; i < str.length; i++) hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    var p = palettes[Math.abs(hash) % palettes.length];
+    return '<span class="entity-circle-avatar" style="width:' + s + 'px;height:' + s + 'px;" title="' + window.SIPCRM.Store.escapeHtml(name || 'User') + '">' +
+      '<svg width="' + s + '" height="' + s + '" viewBox="0 0 36 36" aria-hidden="true">' +
+      '  <defs><clipPath id="avc-' + Math.abs(hash) + '-' + s + '"><circle cx="18" cy="18" r="17"/></clipPath></defs>' +
+      '  <circle cx="18" cy="18" r="17" fill="' + p.bg + '"/>' +
+      '  <g clip-path="url(#avc-' + Math.abs(hash) + '-' + s + ')">' +
+      '    <path d="M5 36 C6 26, 30 26, 31 36 Z" fill="' + p.coat + '"/>' +
+      '    <circle cx="18" cy="14" r="6.2" fill="' + p.skin + '"/>' +
+      '    <path d="M12 13 C12 8.2, 24 8.2, 24 13 C22.5 10.6, 13.5 10.6, 12 13 Z" fill="#18181B"/>' +
+      '  </g>' +
+      '  <circle cx="18" cy="18" r="17" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>' +
+      '</svg>' +
+      '</span>';
+  }
+
   window.SIPCRM.UI = {
     icon: icon,
     toast: toast,
@@ -434,6 +511,8 @@
     priorityBadge: priorityBadge,
     openPriorityExplanation: openPriorityExplanation,
     trustLensBadge: trustLensBadge,
+    companyLogoCircle: companyLogoCircle,
+    userAvatarCircle: userAvatarCircle,
     renderActivationRail: renderActivationRail,
     renderLineChart: renderLineChart,
     renderDonutChart: renderDonutChart,

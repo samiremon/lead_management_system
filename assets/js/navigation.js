@@ -1,6 +1,6 @@
 /* ==========================================================================
-   IDLC SIP Workspace — Sidebar Navigation, Breadcrumbs, Global Search,
-   Notifications, Role Switcher & Interactive 16-Step Demo Guide
+   IDLC SIP Workspace — Role-Aware Sidebar Navigation, Breadcrumbs, Back Nav,
+   Notifications, Demo View Switcher & Comprehensive Step-by-Step Demo Guide
    ========================================================================== */
 
 (function () {
@@ -37,7 +37,7 @@
     {
       label: 'Management',
       items: [
-        { id: 'sales-team', label: 'Sales Team', icon: 'briefcase', roles: ['sales_manager', 'admin'] },
+        { id: 'sales-team', label: 'Sales Team', icon: 'briefcase' },
         { id: 'reports', label: 'Reports & Analytics', icon: 'barChart' },
         { id: 'settings', label: 'Settings', icon: 'settings' }
       ]
@@ -60,37 +60,156 @@
     'sales-team': { group: 'Management', title: 'Sales Team' },
     'reports': { group: 'Management', title: 'Reports & Analytics' },
     'settings': { group: 'Management', title: 'Settings' },
-    'lead-detail': { group: 'Workspace', title: 'Investor Record' }
+    'lead-detail': { group: 'Workspace', title: 'Investor Profile' }
   };
 
-  var DEMO_JOURNEY = [
-    { step: 1, title: 'Review the Executive Dashboard', desc: 'Inspect KPIs, conversion funnel, and potential vs. activated monthly SIP contributions.', route: 'overview' },
-    { step: 2, title: 'Switch between Table and Pipeline views', desc: 'Use the Table View / Pipeline View switch on All Leads to see the exact same leads in either view.', route: 'all-leads' },
-    { step: 3, title: 'Open Rahim Ahmed\'s Investor Record', desc: 'Inspect his profile, explainable priority badge, and ৳5,000 monthly SIP intent.', route: 'lead-detail', param: 'LD-1001' },
-    { step: 4, title: 'Inspect the 11-Stage Investor Journey', desc: 'Open the Investor Journey tab on Rahim Ahmed to see why his KYC milestone is overdue.', route: 'lead-detail', param: 'LD-1001', subtab: 'journey' },
-    { step: 5, title: 'Analyze a conversation in SIP TrustLens', desc: 'Load Rahim Ahmed\'s English sample (or Bengali / Banglish) and run Demo AI analysis.', route: 'trustlens', subtab: 'analysis' },
-    { step: 6, title: 'Inspect evidence-linked misunderstanding', desc: 'See the exact highlighted transcript quote ("guaranteed to grow"), KB reference, and human review actions.', route: 'trustlens', subtab: 'analysis' },
-    { step: 7, title: 'Create a follow-up from the AI suggestion', desc: 'Click "Create Follow-up" on the finding and copy a compliance-safe WhatsApp response.', route: 'trustlens', subtab: 'analysis' },
-    { step: 8, title: 'Open Campaign Confusion Radar', desc: 'Review aggregated campaign confusion signals (42% on Campaign A) with sample-size safeguards.', route: 'trustlens', subtab: 'radar' },
-    { step: 9, title: 'Open SIP Momentum Engine', desc: 'Inspect stalled onboarding aging, recovery rules, and the Recovery Queue.', route: 'momentum' },
-    { step: 10, title: 'Recover Rahim Ahmed\'s stalled KYC milestone', desc: 'Click "Create Recovery Task" on Rahim\'s card to trigger RULE 2 and log the task.', route: 'momentum' },
-    { step: 11, title: 'Mark Rahim\'s KYC milestone complete', desc: 'Click "Mark Milestone Complete" and watch his journey advance toward Mandate Pending.', route: 'momentum' },
-    { step: 12, title: 'Verify live updates on Overview', desc: 'Return to Overview to verify KPI counters, funnel counts, and recent activities updated.', route: 'overview' },
-    { step: 13, title: 'Open Landing Page Builder', desc: 'Customize a template, preview Desktop vs. Mobile, and test the illustrative SIP calculator.', route: 'landing-pages' },
-    { step: 14, title: 'Submit a new investor lead from preview', desc: 'Fill out the live capture form inside the landing page preview and submit.', route: 'landing-pages' },
-    { step: 15, title: 'Confirm the new lead in All Leads', desc: 'Verify immediate visibility, automatic rule-based assignment, and activity logging.', route: 'all-leads' },
-    { step: 16, title: 'Inspect Reports & Analytics', desc: 'Filter reports live and compare potential intent vs. confirmed activated monthly SIP.', route: 'reports' }
+  /* Comprehensive, Point-by-Point Interactive Demo Walkthrough */
+  var DEMO_CHAPTERS = [
+    {
+      num: '01',
+      title: 'Role-Based Access Control (Demo View Switcher)',
+      route: 'overview',
+      summary: 'Starts in Administrator mode with full access. Switch roles in the top-right "Demo View" control to experience live permission changes.',
+      actions: [
+        '<strong>Why Demo View exists:</strong> In a live deployment, each employee\'s role is assigned automatically at login. For this interactive assessment, the top-right Demo View selector lets reviewers preview every role without logging in and out.',
+        'Switch to <strong>Sales Representative</strong>: Sidebar hides All Leads, Marketing tools, Sales Team, and Settings; Overview, Pipeline, Follow-ups, Momentum, and TrustLens scope strictly to Sales Executive 01\'s assigned leads.',
+        'Switch to <strong>Sales Manager</strong>: Sees Team Dashboard, All Leads, Pipeline, Sales Team management, View-only Marketing tools, and limited Settings.',
+        'Switch to <strong>Marketing Manager</strong>: Sees Marketing Overview, Limited read-only All Leads, Momentum Insights only, TrustLens Campaign Confusion Radar, and full Marketing management.',
+        'Switch back to <strong>Administrator</strong> for the complete end-to-end walkthrough below.'
+      ]
+    },
+    {
+      num: '02',
+      title: 'Executive Overview Dashboard',
+      route: 'overview',
+      summary: 'Review acquisition volume, follow-up workload, stalled onboarding risk, and the strict separation between unconfirmed SIP intent and confirmed monthly activations.',
+      actions: [
+        'Inspect all <strong>8 KPI cards</strong> — hover the info icon on any card for metric definitions, and click any card to jump directly to its underlying screen.',
+        'Notice <strong>Potential Monthly SIP</strong> (unconfirmed stated intent) vs. <strong>Activated Monthly SIP</strong> (confirmed recurring monthly debits only).',
+        'Switch the <strong>Lead acquisition trend</strong> chart between <strong>7d / 30d / 90d</strong>, and review the Conversion Funnel, Source Distribution donut, Sales Rep performance, and Follow-up activity trends.',
+        'Use top buttons to <strong>Add Lead</strong>, <strong>Import Leads (CSV)</strong>, or <strong>Create Follow-up</strong> directly from Overview.'
+      ]
+    },
+    {
+      num: '03',
+      title: 'Lead Management, Table/Pipeline Switch & Company Context',
+      route: 'all-leads',
+      summary: 'Manage all 34 realistic Bangladeshi retail investor leads associated with local employers/companies in either Table View or drag-and-drop Pipeline View.',
+      actions: [
+        'Click <strong>Table View</strong> and <strong>Pipeline View</strong> in the fixed toggle bar — both operate on the exact same live filtered list with zero position shift.',
+        'Type in the live <strong>Search</strong> box (name, company, ID, phone, email), combine dropdown filters, or click <strong>More Filters</strong> for date, intent range, follow-up status, at-risk, and campaign filters.',
+        'Select multiple rows in Table View to run <strong>Bulk Assign</strong>, <strong>Bulk Stage Update</strong>, or <strong>Export CSV</strong>, or click <strong>Columns</strong> to customize visible table fields.',
+        'In Pipeline View, drag any investor card across the <strong>12 stages</strong> (use <strong>Earlier Stages / Later Stages</strong> buttons to scroll smoothly). Moving straight to Active SIP or Lost prompts a safeguard confirmation.',
+        'Click any <strong>Priority badge</strong> (Critical / High / Medium / Low) to inspect <strong>"Why this priority?"</strong> — transparent operational rules, never suitability scoring.',
+        'Click <strong>anywhere on a table row or pipeline card</strong> to open that investor\'s full profile.'
+      ]
+    },
+    {
+      num: '04',
+      title: 'Lead Capture & Duplicate Prevention',
+      route: 'all-leads',
+      summary: 'Capture a new retail SIP investor with employer company, Bangladeshi mobile validation, consent timestamp, and automatic duplicate checks.',
+      actions: [
+        'Click <strong>+ Add Lead</strong> and fill out Personal info, Company/Employer, Monthly SIP Intent (BDT), Horizon, Objective, and Assignment rule (Round-robin, Workload-based, or Manual).',
+        'Test <strong>Duplicate Detection</strong> by entering Rahim Ahmed\'s phone (<code>+8801712345601</code>) — the form warns you immediately and lets you <strong>Open Existing</strong> or <strong>Update Existing Lead</strong> instead of creating duplicates.',
+        'Submit a unique lead and verify immediate creation, assignment history audit, and appearance at the top of All Leads.'
+      ]
+    },
+    {
+      num: '05',
+      title: 'Investor Profile & 11-Stage Onboarding Journey (Rahim Ahmed)',
+      route: 'lead-detail',
+      param: 'LD-1001',
+      subtab: 'journey',
+      summary: 'Open featured demo investor Rahim Ahmed (LD-1001 · Grameenphone · ৳5,000/mo intent · KYC Pending 4 days).',
+      actions: [
+        'Use the <strong>7 Quick Actions</strong> in the header: Call, Email, Add Note, Schedule Follow-up, Change Owner, Update Stage, and Open TrustLens.',
+        'Explore all <strong>6 Profile Tabs</strong>: Overview (including company badge, consent timestamp, and assignment history), Activities, Investor Journey, SIP Momentum, TrustLens Intelligence, and Notes.',
+        'Inspect the <strong>11-stage SIP Activation Rail</strong> on the Investor Journey tab showing exactly how sales stages stay separate from onboarding milestones.',
+        'Use the top-left <strong>Back</strong> button anytime to return to the exact screen you came from.'
+      ]
+    },
+    {
+      num: '06',
+      title: 'Follow-ups & Chronological Activity Log',
+      route: 'followups',
+      summary: 'Daily productivity hub for sales executives to stay on top of overdue, today, and upcoming investor outreach.',
+      actions: [
+        'Switch between <strong>Today</strong>, <strong>Overdue</strong>, <strong>Upcoming</strong>, <strong>Completed</strong>, and <strong>All Activities</strong>.',
+        'On any task, click <strong>Complete</strong> (adds completion notes to the investor timeline), <strong>Snooze (+2 days)</strong>, <strong>Reschedule</strong>, or <strong>Reassign</strong>.',
+        'Click <strong>+ Create Follow-up</strong> to schedule any of the 8 SIP task types (Phone Call, WhatsApp, KYC Assistance, Mandate Follow-up, First Installment Follow-up, etc.).'
+      ]
+    },
+    {
+      num: '07',
+      title: 'Flagship Innovation 1 — SIP Momentum Engine',
+      route: 'momentum',
+      summary: 'Proactively detects stalled onboarding cases and drives them to confirmed first monthly SIP activation.',
+      actions: [
+        'Inspect the <strong>Recovery Queue</strong> highlighting Rahim Ahmed (KYC Pending 4d), Nusrat Jahan (Mandate Pending 5d), and Tanvir Hasan (First Installment payment failure).',
+        'Click <strong>Create Recovery Task</strong> on Rahim Ahmed — RULE 2 logs a recovery task, assigns Sales Executive 01, updates the activity timeline, and persists automatically.',
+        'Click <strong>Mark Milestone Complete</strong> on Rahim Ahmed and watch his onboarding advance to Mandate Pending while dashboard and queue counters update live.',
+        'Test <strong>Assign Owner</strong> and <strong>Escalate</strong> (adds an unread manager alert to the topbar bell).',
+        'Inspect the <strong>Onboarding Funnel & Aging</strong>, <strong>Recovery Rules (6 configurable rules)</strong>, and <strong>Momentum Insights</strong> tabs.'
+      ]
+    },
+    {
+      num: '08',
+      title: 'Flagship Innovation 2 — SIP TrustLens (Demo AI Mode)',
+      route: 'trustlens',
+      param: 'LD-1001',
+      subtab: 'analysis',
+      summary: 'Analyzes English, Bengali, and Banglish investor conversations to catch misunderstandings with verbatim transcript evidence.',
+      actions: [
+        'Load the preconfigured <strong>English</strong> (Rahim Ahmed — guaranteed return belief), <strong>Bengali</strong> (Nusrat Jahan — FDR lock-in comparison), or <strong>Banglish</strong> (Tasnim Tabassum — fixed 12% profit expectation) samples, or paste/upload your own <code>.txt</code> transcript.',
+        'Click <strong>Analyze Conversation</strong> to see exact amber-highlighted transcript evidence linked to every finding and the 8-topic <strong>Understanding Snapshot</strong>.',
+        'Switch between <strong>Simple</strong>, <strong>WhatsApp</strong>, and <strong>Call Guide</strong> compliance-safe response formats and click <strong>Copy</strong>.',
+        'Exercise human-in-the-loop review: <strong>Confirm Finding</strong>, <strong>Dismiss</strong>, <strong>Needs Human Review</strong>, <strong>Create Follow-up</strong>, or <strong>Escalate</strong> — AI findings are never auto-confirmed.',
+        'Explore <strong>Investor Understanding Map</strong>, <strong>Campaign Confusion Radar</strong> (42% guaranteed-return signal on Campaign A with direct links to Poster & Landing Page), <strong>Knowledge Base</strong> (add/edit/delete articles as Admin), and filterable <strong>Review History</strong>.'
+      ]
+    },
+    {
+      num: '09',
+      title: 'Marketing Suite — Landing Pages, Email Campaigns & Poster Library',
+      route: 'landing-pages',
+      summary: 'Create SIP lead-generation landing pages, consent-safe email campaigns, and promotional posters connected directly to the CRM.',
+      actions: [
+        '<strong>Landing Page Builder:</strong> Switch between 3 templates, edit headlines/theme/FAQs/fields, toggle <strong>Desktop / Mobile</strong> preview, and test the illustrative non-guaranteed SIP calculator.',
+        '<strong>Live Lead Capture Test:</strong> Submit a new investor inside the Landing Page preview form — it validates BD mobile format, prevents duplicates, auto-assigns a rep, and immediately appears in <strong>All Leads</strong>.',
+        '<strong>Email Campaigns:</strong> Run the <strong>5-step wizard</strong> (Details → Consent-checked Audience → 7 Templates → Live Visual Block Designer → Review & Simulate Send/Schedule/Test).',
+        '<strong>Poster Library:</strong> Upload your own promotional poster image, preview full-size, rename, assign to a campaign, or click <strong>Use in Email</strong> / <strong>Use in Page</strong>.'
+      ]
+    },
+    {
+      num: '10',
+      title: 'Sales Team, Reports & Settings',
+      route: 'reports',
+      summary: 'Monitor team execution, filter 10 management reports with CSV exports, configure rules, or reset demo data.',
+      actions: [
+        '<strong>Sales Team:</strong> Compare all 5 sales executives, open individual rep profiles, review overdue workload, and reassign leads.',
+        '<strong>Reports & Analytics:</strong> Explore all 10 reports, filter live by Date Range, Source, Salesperson, Campaign, and Stage, compare Potential vs. Confirmed Activated SIP, and click <strong>Export Report CSV</strong>.',
+        '<strong>Settings:</strong> Adjust Lead Priority weights, Assignment strategy, Follow-up timelines, and Recovery Rules (changes take effect live), or click <strong>Reset Demo Data</strong> anytime to restore the initial 34-lead presentation state.'
+      ]
+    }
   ];
 
   function getCounters(state) {
     var today = window.SIPCRM.Store.todayISO();
-    var overdueTasks = state.tasks.filter(function (t) {
+    var role = state.activeRole;
+    var leads = role === 'sales_rep'
+      ? state.leads.filter(function (l) { return l.assignedTo === state.activeUserId; })
+      : state.leads;
+    var tasks = role === 'sales_rep'
+      ? state.tasks.filter(function (t) { return t.assignedTo === state.activeUserId; })
+      : state.tasks;
+
+    var overdueTasks = tasks.filter(function (t) {
       return t.status !== 'Completed' && t.dueDate && t.dueDate < today;
     }).length;
-    var atRiskLeads = state.leads.filter(function (l) {
+    var atRiskLeads = leads.filter(function (l) {
       return window.SIPCRM.Store.isLeadAtRisk(l, state);
     }).length;
-    var trustLensAlerts = state.leads.filter(function (l) {
+    var trustLensAlerts = leads.filter(function (l) {
       return l.trustLensAlert === 'Needs Clarification';
     }).length;
     return {
@@ -102,6 +221,7 @@
 
   function renderSidebar(currentRoute) {
     var state = window.SIPCRM.Store.getState();
+    var P = window.SIPCRM.Permissions;
     var nav = document.getElementById('sidebar-nav');
     if (!nav) return;
 
@@ -110,8 +230,7 @@
 
     NAV_GROUPS.forEach(function (group) {
       var visibleItems = group.items.filter(function (item) {
-        if (!item.roles) return true;
-        return item.roles.indexOf(state.activeRole) !== -1;
+        return P.canAccessRoute(state.activeRole, item.id);
       });
       if (!visibleItems.length) return;
 
@@ -119,14 +238,15 @@
       html += '<div class="nav-group-label">' + group.label + '</div>';
       html += '<ul class="nav-list">';
       visibleItems.forEach(function (item) {
-        var isActive = currentRoute === item.id || (currentRoute === 'lead-detail' && item.id === 'all-leads');
+        var isActive = currentRoute === item.id || (currentRoute === 'lead-detail' && (item.id === 'all-leads' || (state.activeRole === 'sales_rep' && item.id === 'my-leads')));
         var count = item.counterKey ? counters[item.counterKey] : 0;
         var counterClass = item.counterKey === 'overdueTasks' || item.counterKey === 'atRiskLeads' ? 'is-alert' : 'is-warn';
+        var showCounter = count > 0 && !(state.activeRole === 'marketing_manager' && item.id === 'momentum');
         html += '<li>' +
           '<button type="button" class="nav-item ' + (isActive ? 'active' : '') + '" data-route="' + item.id + '" title="' + item.label + '">' +
           '  <span class="nav-item-icon">' + window.SIPCRM.UI.icon(item.icon, 17) + '</span>' +
           '  <span class="nav-item-label">' + item.label + '</span>' +
-          (count > 0 ? '<span class="nav-counter ' + counterClass + '">' + count + '</span>' : '') +
+          (showCounter ? '<span class="nav-counter ' + counterClass + '">' + count + '</span>' : '') +
           '</button>' +
           '</li>';
       });
@@ -135,7 +255,6 @@
 
     nav.innerHTML = html;
 
-    // Bind clicks
     nav.querySelectorAll('[data-route]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var route = btn.getAttribute('data-route');
@@ -159,7 +278,9 @@
 
     if (currentRoute === 'lead-detail' && param) {
       var lead = state.leads.find(function (l) { return l.id === param; });
-      parts.push('<button type="button" class="breadcrumb-link" data-bc-route="all-leads">All Leads</button>');
+      var listRoute = state.activeRole === 'sales_rep' ? 'my-leads' : 'all-leads';
+      var listLabel = state.activeRole === 'sales_rep' ? 'My Leads' : 'All Leads';
+      parts.push('<button type="button" class="breadcrumb-link" data-bc-route="' + listRoute + '">' + listLabel + '</button>');
       parts.push('<span aria-hidden="true">' + window.SIPCRM.UI.icon('chevronRight', 13) + '</span>');
       parts.push('<span class="breadcrumb-current">' + window.SIPCRM.Store.escapeHtml(lead ? lead.name + ' (' + lead.id + ')' : param) + '</span>');
     } else {
@@ -181,10 +302,12 @@
       roleSelect.value = state.activeRole;
     }
 
-    var profile = state.roleProfiles[state.activeRole] || state.roleProfiles.sales_manager;
-    var avatar = document.getElementById('profile-avatar');
+    var profile = state.roleProfiles[state.activeRole] || state.roleProfiles.admin;
+    var avatarMount = document.getElementById('profile-avatar-mount');
     var nameEl = document.getElementById('profile-btn-name');
-    if (avatar) avatar.textContent = profile.initials;
+    if (avatarMount) {
+      avatarMount.innerHTML = window.SIPCRM.UI.userAvatarCircle(profile.name, profile.id, 26);
+    }
     if (nameEl) nameEl.textContent = profile.name;
 
     var unread = state.notifications.filter(function (n) { return !n.read; }).length;
@@ -201,7 +324,7 @@
     var state = window.SIPCRM.Store.getState();
 
     var itemsHtml = state.notifications.length ? state.notifications.map(function (n) {
-      var dotColor = n.type === 'danger' ? 'var(--color-danger)' : (n.type === 'warning' ? 'var(--color-warning)' : 'var(--color-accent)');
+      var dotColor = n.type === 'danger' ? 'var(--color-danger)' : (n.type === 'warning' ? 'var(--color-warning)' : 'var(--color-navy)');
       return '<button type="button" class="popover-item ' + (n.read ? '' : 'unread') + '" data-ntf-id="' + n.id + '">' +
         '<span class="health-dot" style="background:' + dotColor + ';margin-top:6px;flex-shrink:0;"></span>' +
         '<div class="flex-1">' +
@@ -250,166 +373,110 @@
     var pop = document.getElementById('profile-popover');
     if (!pop) return;
     var state = window.SIPCRM.Store.getState();
-    var profile = state.roleProfiles[state.activeRole] || state.roleProfiles.sales_manager;
+    var P = window.SIPCRM.Permissions;
+    var profile = state.roleProfiles[state.activeRole] || state.roleProfiles.admin;
+    var canSettings = P.canAccessRoute(state.activeRole, 'settings');
+    var canReset = state.activeRole === 'admin';
 
     pop.innerHTML =
-      '<div class="popover-header" style="flex-direction:column;align-items:flex-start;gap:2px;">' +
-      '  <div class="text-sm fw-600 text-strong">' + window.SIPCRM.Store.escapeHtml(profile.name) + '</div>' +
-      '  <div class="text-xs text-muted">' + window.SIPCRM.Store.escapeHtml(profile.title) + '</div>' +
+      '<div class="popover-header" style="gap:10px;justify-content:flex-start;">' +
+      window.SIPCRM.UI.userAvatarCircle(profile.name, profile.id, 36) +
+      '  <div>' +
+      '    <div class="text-sm fw-600 text-strong">' + window.SIPCRM.Store.escapeHtml(profile.name) + '</div>' +
+      '    <div class="text-xs text-muted">' + window.SIPCRM.Store.escapeHtml(profile.title) + '</div>' +
+      '  </div>' +
       '</div>' +
       '<div style="padding:6px;">' +
-      '  <button type="button" class="nav-item" style="color:var(--color-text-strong);" id="profile-go-settings">' + window.SIPCRM.UI.icon('settings', 15) + '<span>Workspace Settings</span></button>' +
+      (canSettings ? '  <button type="button" class="nav-item" style="color:var(--color-text-strong);" id="profile-go-settings">' + window.SIPCRM.UI.icon('settings', 15) + '<span>Workspace Settings</span></button>' : '') +
       '  <button type="button" class="nav-item" style="color:var(--color-text-strong);" id="profile-open-guide">' + window.SIPCRM.UI.icon('book', 15) + '<span>Open Demo Guide</span></button>' +
-      '  <button type="button" class="nav-item" style="color:var(--color-danger-ink);" id="profile-reset-demo">' + window.SIPCRM.UI.icon('refresh', 15) + '<span>Reset Demo Data</span></button>' +
+      (canReset ? '  <button type="button" class="nav-item" style="color:var(--color-danger-ink);" id="profile-reset-demo">' + window.SIPCRM.UI.icon('refresh', 15) + '<span>Reset Demo Data</span></button>' : '') +
       '</div>';
 
-    pop.querySelector('#profile-go-settings').onclick = function () {
-      pop.hidden = true;
-      window.SIPCRM.App.navigate('settings');
-    };
+    var goSet = pop.querySelector('#profile-go-settings');
+    if (goSet) {
+      goSet.onclick = function () { pop.hidden = true; window.SIPCRM.App.navigate('settings'); };
+    }
     pop.querySelector('#profile-open-guide').onclick = function () {
       pop.hidden = true;
       openDemoGuideModal();
     };
-    pop.querySelector('#profile-reset-demo').onclick = function () {
-      pop.hidden = true;
-      window.SIPCRM.UI.confirmDialog({
-        title: 'Reset demo data',
-        message: 'This will restore all 34 demo leads (including Rahim Ahmed\'s stalled KYC scenario), tasks, campaigns, and settings to their original presentation state.',
-        confirmLabel: 'Reset Demo Data',
-        danger: true,
-        onConfirm: function () {
-          window.SIPCRM.Store.resetDemoData();
-          window.SIPCRM.UI.toast('Demo workspace restored to original presentation state.', 'success');
-          window.SIPCRM.App.navigate('overview');
-        }
-      });
-    };
-  }
-
-  function handleGlobalSearch(query) {
-    var resultsEl = document.getElementById('global-search-results');
-    if (!resultsEl) return;
-    var q = (query || '').trim().toLowerCase();
-    if (!q) {
-      resultsEl.hidden = true;
-      return;
-    }
-
-    var state = window.SIPCRM.Store.getState();
-    var matchedLeads = state.leads.filter(function (l) {
-      return l.name.toLowerCase().indexOf(q) !== -1 ||
-        l.id.toLowerCase().indexOf(q) !== -1 ||
-        l.phone.toLowerCase().indexOf(q) !== -1 ||
-        l.email.toLowerCase().indexOf(q) !== -1 ||
-        l.stage.toLowerCase().indexOf(q) !== -1;
-    }).slice(0, 6);
-
-    var matchedCampaigns = state.campaigns.filter(function (c) {
-      return c.name.toLowerCase().indexOf(q) !== -1 || c.id.toLowerCase().indexOf(q) !== -1;
-    }).slice(0, 3);
-
-    var matchedRoutes = Object.keys(ROUTE_TITLES).filter(function (k) {
-      return k !== 'lead-detail' && ROUTE_TITLES[k].title.toLowerCase().indexOf(q) !== -1;
-    }).slice(0, 4);
-
-    if (!matchedLeads.length && !matchedCampaigns.length && !matchedRoutes.length) {
-      resultsEl.innerHTML = '<div class="card-body compact text-sm text-muted text-center">No matching leads, campaigns, or modules</div>';
-      resultsEl.hidden = false;
-      return;
-    }
-
-    var html = '';
-    if (matchedLeads.length) {
-      html += '<div class="search-result-group">Leads</div>';
-      matchedLeads.forEach(function (l) {
-        html += '<button type="button" class="search-result-item" data-gs-lead="' + l.id + '">' +
-          '<div><div class="text-sm fw-500 text-strong">' + window.SIPCRM.Store.escapeHtml(l.name) + ' <span class="mono text-xs text-muted">' + l.id + '</span></div>' +
-          '<div class="text-xs text-muted">' + window.SIPCRM.Store.escapeHtml(l.phone) + ' · ' + window.SIPCRM.Store.formatBDT(l.monthlyIntent) + '/mo</div></div>' +
-          window.SIPCRM.UI.stageBadge(l.stage) +
-          '</button>';
-      });
-    }
-    if (matchedCampaigns.length) {
-      html += '<div class="search-result-group">Campaigns</div>';
-      matchedCampaigns.forEach(function (c) {
-        html += '<button type="button" class="search-result-item" data-gs-route="email-campaigns">' +
-          '<div class="text-sm fw-500 text-strong">' + window.SIPCRM.Store.escapeHtml(c.name) + '</div>' +
-          '<span class="badge badge-neutral">' + window.SIPCRM.Store.escapeHtml(c.status) + '</span>' +
-          '</button>';
-      });
-    }
-    if (matchedRoutes.length) {
-      html += '<div class="search-result-group">Modules</div>';
-      matchedRoutes.forEach(function (r) {
-        html += '<button type="button" class="search-result-item" data-gs-route="' + r + '">' +
-          '<div class="text-sm text-strong">' + ROUTE_TITLES[r].title + '</div>' +
-          '<span class="text-xs text-muted">' + ROUTE_TITLES[r].group + '</span>' +
-          '</button>';
-      });
-    }
-
-    resultsEl.innerHTML = html;
-    resultsEl.hidden = false;
-
-    resultsEl.querySelectorAll('[data-gs-lead]').forEach(function (btn) {
-      btn.onclick = function () {
-        resultsEl.hidden = true;
-        document.getElementById('global-search-input').value = '';
-        window.SIPCRM.App.navigate('lead-detail', btn.getAttribute('data-gs-lead'));
+    var resetBtn = pop.querySelector('#profile-reset-demo');
+    if (resetBtn) {
+      resetBtn.onclick = function () {
+        pop.hidden = true;
+        window.SIPCRM.UI.confirmDialog({
+          title: 'Reset demo data',
+          message: 'This will restore all 34 demo leads (including Rahim Ahmed\'s stalled KYC scenario), tasks, campaigns, and settings to their original presentation state.',
+          confirmLabel: 'Reset Demo Data',
+          danger: true,
+          onConfirm: function () {
+            window.SIPCRM.Store.resetDemoData();
+            window.SIPCRM.UI.toast('Demo workspace restored to original presentation state.', 'success');
+            window.SIPCRM.App.navigate('overview');
+          }
+        });
       };
-    });
-    resultsEl.querySelectorAll('[data-gs-route]').forEach(function (btn) {
-      btn.onclick = function () {
-        resultsEl.hidden = true;
-        document.getElementById('global-search-input').value = '';
-        window.SIPCRM.App.navigate(btn.getAttribute('data-gs-route'));
-      };
-    });
+    }
   }
 
   function openDemoGuideModal() {
-    var listHtml = DEMO_JOURNEY.map(function (s) {
-      return '<div class="demo-step-item">' +
-        '<div class="flex items-start gap-3">' +
-        '  <span class="demo-step-num">' + s.step + '</span>' +
-        '  <div>' +
-        '    <div class="text-sm fw-500 text-strong">' + s.title + '</div>' +
-        '    <div class="text-xs text-secondary mt-1">' + s.desc + '</div>' +
+    var UI = window.SIPCRM.UI;
+    var S = window.SIPCRM.Store;
+
+    var chaptersHtml = DEMO_CHAPTERS.map(function (ch) {
+      return '<div class="guide-chapter">' +
+        '<div class="guide-chapter-head">' +
+        '  <div class="flex items-center gap-3">' +
+        '    <span class="demo-step-num">' + ch.num + '</span>' +
+        '    <div>' +
+        '      <div class="text-sm fw-600 text-strong">' + S.escapeHtml(ch.title) + '</div>' +
+        '      <div class="text-xs text-muted mt-1">' + S.escapeHtml(ch.summary) + '</div>' +
+        '    </div>' +
         '  </div>' +
+        '  <button type="button" class="btn btn-secondary btn-sm" data-guide-jump="' + ch.num + '">Open Screen ' + UI.icon('arrowRight', 13) + '</button>' +
         '</div>' +
-        '<button type="button" class="btn btn-secondary btn-sm" data-demo-jump="' + s.step + '">Go</button>' +
+        '<div class="guide-chapter-body">' +
+        '  <ul class="guide-action-list">' +
+        ch.actions.map(function (a) { return '<li>' + a + '</li>'; }).join('') +
+        '  </ul>' +
+        '</div>' +
         '</div>';
     }).join('');
 
-    window.SIPCRM.UI.openModal({
-      title: 'Live Presentation Demo Guide',
-      subtitle: '16-step walkthrough highlighting SIP Momentum Engine, SIP TrustLens, and end-to-end lead activation',
-      size: 'lg',
+    UI.openModal({
+      title: 'Complete Interactive Demo Guide',
+      subtitle: 'Step-by-step walkthrough of every role, screen, and action in IDLC SIP Workspace',
+      size: 'xl',
       bodyHtml:
         '<div class="notice-banner teal mb-4">' +
-        window.SIPCRM.UI.icon('info', 16) +
-        '<div class="text-xs">Featured live scenario: <strong>Rahim Ahmed (LD-1001)</strong> — ৳5,000 monthly SIP intent, stalled in KYC Pending for 4 days, with an unreviewed TrustLens guaranteed-return misconception.</div>' +
+        UI.icon('shield', 16) +
+        '<div class="text-xs"><strong>About the Demo View Role Switcher:</strong> In a live IDLC deployment, users cannot switch their own roles — access permissions are enforced automatically by login identity. The top-right <strong>Demo View</strong> selector is provided solely for this assessment so reviewers can inspect Sales Representative, Sales Manager, Marketing Manager, and Administrator experiences side by side.</div>' +
         '</div>' +
-        '<div class="card">' + listHtml + '</div>',
+        chaptersHtml,
       footerHtml:
-        '<button type="button" class="btn btn-danger-outline" id="demo-reset-btn">' + window.SIPCRM.UI.icon('refresh', 14) + ' Reset Demo to Start</button>' +
+        '<button type="button" class="btn btn-danger-outline" id="demo-reset-btn">' + UI.icon('refresh', 14) + ' Reset Demo to Start</button>' +
         '<button type="button" class="btn btn-primary" id="demo-close-btn">Close Guide</button>',
       onMount: function (dialog, close) {
         dialog.querySelector('#demo-close-btn').onclick = close;
         dialog.querySelector('#demo-reset-btn').onclick = function () {
           close();
           window.SIPCRM.Store.resetDemoData();
-          window.SIPCRM.UI.toast('Demo data reset to clean initial presentation state.', 'success');
+          window.SIPCRM.UI.toast('Demo data restored to original Administrator presentation state.', 'success');
           window.SIPCRM.App.navigate('overview');
         };
-        dialog.querySelectorAll('[data-demo-jump]').forEach(function (btn) {
+        dialog.querySelectorAll('[data-guide-jump]').forEach(function (btn) {
           btn.onclick = function () {
-            var idx = Number(btn.getAttribute('data-demo-jump')) - 1;
-            var item = DEMO_JOURNEY[idx];
+            var num = btn.getAttribute('data-guide-jump');
+            var ch = DEMO_CHAPTERS.find(function (x) { return x.num === num; });
             close();
-            if (item) {
-              window.SIPCRM.App.navigate(item.route, item.param, item.subtab);
+            if (ch) {
+              var st = S.getState();
+              if (!window.SIPCRM.Permissions.canAccessRoute(st.activeRole, ch.route)) {
+                st.activeRole = 'admin';
+                S.saveState(st);
+                UI.toast('Switched Demo View to Administrator to open ' + ch.title + '.', 'info');
+              }
+              window.SIPCRM.App.navigate(ch.route, ch.param || null, ch.subtab || null);
             }
           };
         });
@@ -426,7 +493,7 @@
     if (route === 'lead-detail' && param) {
       var st = window.SIPCRM.Store.getState();
       var lead = st.leads.find(function (l) { return l.id === param; });
-      return lead ? lead.name : 'Investor Record';
+      return lead ? lead.name : 'Investor Profile';
     }
     return (ROUTE_TITLES[route] && ROUTE_TITLES[route].title) || 'Overview';
   }
@@ -457,8 +524,6 @@
     var ntfPop = document.getElementById('notifications-popover');
     var profBtn = document.getElementById('profile-btn');
     var profPop = document.getElementById('profile-popover');
-    var searchInput = document.getElementById('global-search-input');
-    var searchResults = document.getElementById('global-search-results');
     var demoBtn = document.getElementById('demo-guide-btn');
 
     if (backBtn) {
@@ -490,8 +555,14 @@
       s.activeRole = roleSelect.value;
       window.SIPCRM.Store.saveState(s);
       var roleLabel = roleSelect.options[roleSelect.selectedIndex].text;
-      window.SIPCRM.UI.toast('Switched active view to ' + roleLabel + '.', 'info');
-      window.SIPCRM.App.rerenderCurrent();
+      var cur = window.SIPCRM.App.getCurrentRoute();
+      if (!window.SIPCRM.Permissions.canAccessRoute(s.activeRole, cur.route)) {
+        window.SIPCRM.UI.toast('Demo View switched to ' + roleLabel + '. Redirected to Overview based on role access.', 'info');
+        window.SIPCRM.App.navigate('overview');
+      } else {
+        window.SIPCRM.UI.toast('Demo View switched to ' + roleLabel + '. Workspace permissions updated.', 'info');
+        window.SIPCRM.App.rerenderCurrent();
+      }
     });
 
     ntfBtn.addEventListener('click', function (e) {
@@ -514,13 +585,6 @@
 
     demoBtn.addEventListener('click', openDemoGuideModal);
 
-    searchInput.addEventListener('input', function () {
-      handleGlobalSearch(searchInput.value);
-    });
-    searchInput.addEventListener('focus', function () {
-      if (searchInput.value.trim()) handleGlobalSearch(searchInput.value);
-    });
-
     document.addEventListener('click', function (e) {
       if (!e.target.closest('#notifications-btn') && !e.target.closest('#notifications-popover')) {
         ntfPop.hidden = true;
@@ -528,20 +592,12 @@
       if (!e.target.closest('#profile-btn') && !e.target.closest('#profile-popover')) {
         profPop.hidden = true;
       }
-      if (!e.target.closest('.topbar-center')) {
-        searchResults.hidden = true;
-      }
     });
 
-    // Keyboard shortcuts: '/' focuses global search, 'Escape' closes modals/popovers
     document.addEventListener('keydown', function (e) {
-      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
-        e.preventDefault();
-        searchInput.focus();
-      } else if (e.key === 'Escape') {
+      if (e.key === 'Escape') {
         ntfPop.hidden = true;
         profPop.hidden = true;
-        searchResults.hidden = true;
         window.SIPCRM.UI.closeModal();
       }
     });

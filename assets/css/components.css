@@ -506,8 +506,16 @@
   transition: background-color var(--dur-fast) var(--ease-standard);
 }
 
+.data-table tbody tr.row-clickable {
+  cursor: pointer;
+}
+
 .data-table tbody tr:hover {
   background: #F8FAFC;
+}
+
+.data-table tbody tr.row-clickable:hover {
+  background: #FDF2F2;
 }
 
 .data-table tbody tr.is-selected {
@@ -658,7 +666,7 @@
 .notice-banner.teal {
   background: var(--color-accent-soft);
   border-color: var(--color-accent-border);
-  color: #115E59;
+  color: #7F1D1D;
 }
 
 /* ---------- Empty State ---------- */
@@ -901,3 +909,56 @@
 .progress-fill.success { background: var(--color-success); }
 .progress-fill.warning { background: var(--color-warning); }
 .progress-fill.danger { background: var(--color-danger); }
+
+/* ---------- Circular Company Logos & User Avatars ---------- */
+.entity-circle-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* ---------- Demo Guide Chapter Styling ---------- */
+.guide-chapter {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+}
+
+.guide-chapter-head {
+  padding: 12px 16px;
+  background: var(--color-surface-subtle);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.guide-chapter-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-action-list {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.guide-action-list li strong {
+  color: var(--color-text-strong);
+  font-weight: 500;
+}

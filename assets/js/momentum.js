@@ -15,9 +15,20 @@
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
 
-    if (requestedSubtab) activeTab = requestedSubtab;
+    var P = window.SIPCRM.Permissions;
+    var momLevel = P.getLevel(state.activeRole, 'momentum'); // assigned | all | insights | full
+    var isInsightsOnly = momLevel === 'insights';
+    var canEditRules = P.canEditRecoveryRules(state.activeRole);
+    var canReassign = P.canReassignLeads(state.activeRole);
 
-    var leads = state.leads;
+    if (requestedSubtab) activeTab = requestedSubtab;
+    if (isInsightsOnly && (activeTab === 'queue' || activeTab === 'rules')) {
+      activeTab = 'insights';
+    }
+
+    var leads = momLevel === 'assigned'
+      ? state.leads.filter(function (l) { return l.assignedTo === state.activeUserId; })
+      : state.leads;
     var progressing = leads.filter(function (l) { return l.stage !== 'Lost' && l.stage !== 'Not Interested'; });
     var atRisk = leads.filter(function (l) { return S.isLeadAtRisk(l, state); });
     var stalledOnboarding = leads.filter(function (l) {
@@ -30,12 +41,17 @@
     var potentialMonthly = leads.filter(function (l) { return l.stage !== 'Active SIP' && l.stage !== 'Lost' && l.stage !== 'Not Interested'; }).reduce(function (sum, l) { return sum + Number(l.monthlyIntent || 0); }, 0);
     var confirmedMonthly = activated.reduce(function (sum, l) { return sum + Number(l.activatedMonthlyAmount || 0); }, 0);
 
-    var tabs = [
-      { id: 'queue', label: 'Recovery Queue', count: atRisk.length },
-      { id: 'journey', label: 'Onboarding Funnel & Aging' },
-      { id: 'rules', label: 'Recovery Rules', count: state.recoveryRules.filter(function (r) { return r.active; }).length + '/6' },
-      { id: 'insights', label: 'Momentum Insights' }
-    ];
+    var tabs = isInsightsOnly
+      ? [
+          { id: 'insights', label: 'Momentum Insights' },
+          { id: 'journey', label: 'Onboarding Funnel & Aging' }
+        ]
+      : [
+          { id: 'queue', label: 'Recovery Queue', count: atRisk.length },
+          { id: 'journey', label: 'Onboarding Funnel & Aging' },
+          { id: 'rules', label: 'Recovery Rules', count: state.recoveryRules.filter(function (r) { return r.active; }).length + '/6' },
+          { id: 'insights', label: 'Momentum Insights' }
+        ];
 
     container.innerHTML =
       '<div class="page-header">' +
@@ -76,9 +92,9 @@
       '<div id="mom-body"></div>';
 
     var body = container.querySelector('#mom-body');
-    if (activeTab === 'queue') renderRecoveryQueue(body, atRisk, state, container);
+    if (activeTab === 'queue') renderRecoveryQueue(body, atRisk, state, container, canReassign);
     else if (activeTab === 'journey') renderJourneyAndAging(body, state);
-    else if (activeTab === 'rules') renderRulesTab(body, state, container);
+    else if (activeTab === 'rules') renderRulesTab(body, state, container, canEditRules);
     else if (activeTab === 'insights') renderInsightsTab(body, state);
 
     container.querySelectorAll('[data-mom-tab]').forEach(function (btn) {
@@ -97,7 +113,7 @@
       '</div>';
   }
 
-  function renderRecoveryQueue(mount, atRiskLeads, state, parentContainer) {
+  function renderRecoveryQueue(mount, atRiskLeads, state, parentContainer, canReassign) {
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
 
@@ -124,14 +140,17 @@
 
       return '<div class="recovery-card overdue ' + (isFeatured ? 'featured' : '') + '">' +
         '<div class="recovery-card-header">' +
-        '  <div>' +
-        '    <div class="flex items-center gap-2 flex-wrap">' +
-        '      <button type="button" class="lead-name-link" style="font-size:16px;" data-rec-open="' + l.id + '">' + S.escapeHtml(l.name) + '</button>' +
-        '      <span class="mono text-xs text-muted">' + l.id + '</span>' +
+        '  <div class="flex items-start gap-3">' +
+        UI.companyLogoCircle(l.company, 36) +
+        '    <div>' +
+        '      <div class="flex items-center gap-2 flex-wrap">' +
+        '        <button type="button" class="lead-name-link" style="font-size:16px;" data-rec-open="' + l.id + '">' + S.escapeHtml(l.name) + '</button>' +
+        '        <span class="mono text-xs text-muted">' + l.id + '</span>' +
         (isFeatured ? '<span class="badge badge-teal">Featured Demo Case</span>' : '') +
         (l.escalated ? '<span class="badge badge-danger">Escalated to Manager</span>' : '') +
+        '      </div>' +
+        '      <div class="text-xs text-muted mt-1">' + S.escapeHtml(l.company || 'Independent') + ' · Assigned to ' + S.escapeHtml(rep ? rep.displayName : 'Unassigned') + '</div>' +
         '    </div>' +
-        '    <div class="text-xs text-muted mt-1">Assigned to ' + S.escapeHtml(rep ? rep.displayName : 'Unassigned') + ' · Last interaction: ' + (l.lastContacted ? S.formatDate(l.lastContacted) : 'None yet') + '</div>' +
         '  </div>' +
         UI.priorityBadge(l, state, true) +
         '</div>' +
@@ -152,7 +171,7 @@
         '<div class="recovery-actions">' +
         '  <button type="button" class="btn btn-secondary btn-sm" data-rec-open="' + l.id + '">Open Lead</button>' +
         '  <button type="button" class="btn btn-primary btn-sm" data-rec-task="' + l.id + '">' + UI.icon('plus', 13) + ' Create Recovery Task</button>' +
-        '  <button type="button" class="btn btn-secondary btn-sm" data-rec-assign="' + l.id + '">Assign Owner</button>' +
+        (canReassign ? '  <button type="button" class="btn btn-secondary btn-sm" data-rec-assign="' + l.id + '">Assign Owner</button>' : '') +
         '  <button type="button" class="btn btn-accent btn-sm" data-rec-complete="' + l.id + '">' + UI.icon('check', 13) + ' Mark Milestone Complete</button>' +
         '  <button type="button" class="btn btn-danger-outline btn-sm" data-rec-escalate="' + l.id + '">Escalate</button>' +
         '</div>' +
@@ -308,14 +327,14 @@
       '</div>';
   }
 
-  function renderRulesTab(mount, state, parentContainer) {
+  function renderRulesTab(mount, state, parentContainer, canEditRules) {
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
 
     var html =
       '<div class="notice-banner mb-4">' +
       UI.icon('info', 16) +
-      '<span class="text-xs">Every automated Momentum task explains which rule triggered it. Toggle rules live here or fine-tune thresholds under Settings → Momentum Recovery Rules.</span>' +
+      '<span class="text-xs">' + (canEditRules ? 'Every automated Momentum task explains which rule triggered it. Toggle rules live here or fine-tune thresholds under Settings.' : 'View-only mode — Administrator access is required to toggle or edit global recovery rules.') + '</span>' +
       '</div>' +
       state.recoveryRules.map(function (r) {
         return '<div class="rule-card">' +
@@ -327,7 +346,7 @@
           '  <div class="text-sm text-secondary"><strong>Trigger:</strong> ' + S.escapeHtml(r.trigger) + ' (' + r.thresholdDays + ' ' + S.escapeHtml(r.thresholdUnit) + ')</div>' +
           '  <div class="text-xs text-muted mt-1"><strong>Action:</strong> ' + S.escapeHtml(r.action) + ' · <strong>Owner:</strong> ' + S.escapeHtml(r.responsibleTeam) + ' · <strong>Escalates to:</strong> ' + S.escapeHtml(r.escalationTo) + '</div>' +
           '</div>' +
-          '<label class="switch" title="Toggle rule active/inactive"><input type="checkbox" data-rule-toggle="' + r.id + '" ' + (r.active ? 'checked' : '') + '><span class="switch-track"></span></label>' +
+          '<label class="switch" title="' + (canEditRules ? 'Toggle rule active/inactive' : 'Admin only') + '"><input type="checkbox" data-rule-toggle="' + r.id + '" ' + (r.active ? 'checked' : '') + ' ' + (!canEditRules ? 'disabled' : '') + '><span class="switch-track"></span></label>' +
           '</div>';
       }).join('');
 

@@ -24,20 +24,23 @@
     selectedLpId = lp.id;
     var poster = state.posters.find(function (p) { return p.id === lp.posterId; });
 
+    var canManage = window.SIPCRM.Permissions.canManageMarketing(state.activeRole);
+
     container.innerHTML =
       '<div class="page-header">' +
       '  <div class="page-header-copy">' +
       '    <h1 class="page-title">Landing Page Builder</h1>' +
-      '    <p class="page-subtitle">Configure SIP lead-generation landing pages and test live investor capture directly into All Leads</p>' +
+      '    <p class="page-subtitle">' + (canManage ? 'Configure SIP lead-generation landing pages and test live investor capture directly into All Leads' : 'View-only preview of active SIP campaign landing pages (Marketing Manager or Admin can edit)') + '</p>' +
       '  </div>' +
       '  <div class="page-actions">' +
       '    <div class="segmented-control">' +
       '      <button type="button" class="segmented-btn ' + (deviceMode === 'desktop' ? 'active' : '') + '" id="lp-dev-desktop">' + UI.icon('monitor', 14) + ' Desktop</button>' +
       '      <button type="button" class="segmented-btn ' + (deviceMode === 'mobile' ? 'active' : '') + '" id="lp-dev-mobile">' + UI.icon('smartphone', 14) + ' Mobile</button>' +
       '    </div>' +
-      '    <button type="button" class="btn btn-secondary" id="lp-save-draft">Save Draft</button>' +
       '    <button type="button" class="btn btn-secondary" id="lp-preview-modal">' + UI.icon('externalLink', 14) + ' Preview Page</button>' +
-      '    <button type="button" class="btn btn-accent" id="lp-publish-sim">Publish Simulation</button>' +
+      (canManage ?
+      '    <button type="button" class="btn btn-secondary" id="lp-save-draft">Save Draft</button>' +
+      '    <button type="button" class="btn btn-accent" id="lp-publish-sim">Publish Simulation</button>' : '<span class="badge badge-neutral">View-only</span>') +
       '  </div>' +
       '</div>' +
 
@@ -169,21 +172,33 @@
       });
     };
 
-    container.querySelector('#lp-save-draft').onclick = function () {
-      var st = S.getState();
-      var target = st.landingPages.find(function (p) { return p.id === lp.id; });
-      if (target) { target.status = 'Draft'; S.saveState(st); }
-      UI.toast('Landing page draft saved.', 'success');
-      render(container);
-    };
+    var saveDraftBtn = container.querySelector('#lp-save-draft');
+    if (saveDraftBtn) {
+      saveDraftBtn.onclick = function () {
+        var st = S.getState();
+        var target = st.landingPages.find(function (p) { return p.id === lp.id; });
+        if (target) { target.status = 'Draft'; S.saveState(st); }
+        UI.toast('Landing page draft saved.', 'success');
+        render(container);
+      };
+    }
 
-    container.querySelector('#lp-publish-sim').onclick = function () {
-      var st = S.getState();
-      var target = st.landingPages.find(function (p) { return p.id === lp.id; });
-      if (target) { target.status = 'Published (Demo)'; S.saveState(st); }
-      UI.toast('Landing page published in Demo Simulation mode.', 'success');
-      render(container);
-    };
+    var pubBtn = container.querySelector('#lp-publish-sim');
+    if (pubBtn) {
+      pubBtn.onclick = function () {
+        var st = S.getState();
+        var target = st.landingPages.find(function (p) { return p.id === lp.id; });
+        if (target) { target.status = 'Published (Demo)'; S.saveState(st); }
+        UI.toast('Landing page published in Demo Simulation mode.', 'success');
+        render(container);
+      };
+    }
+
+    if (!canManage) {
+      container.querySelectorAll('.builder-sidebar input, .builder-sidebar textarea, .builder-sidebar select, .builder-sidebar button').forEach(function (el) {
+        el.disabled = true;
+      });
+    }
 
     container.querySelector('#lp-preview-modal').onclick = function () {
       var st = S.getState();

@@ -39,6 +39,9 @@
       { id: 'notes', label: 'Notes', count: (lead.notes || []).length }
     ];
 
+    var P = window.SIPCRM.Permissions;
+    var canEdit = P.canEditLeads(state.activeRole);
+    var canReassign = P.canReassignLeads(state.activeRole);
     var prevEntry = window.SIPCRM.App.getPreviousEntry();
     var backLabel = prevEntry ? 'Back to ' + window.SIPCRM.Nav.getRouteLabel(prevEntry.route, prevEntry.param) : 'Back to All Leads';
 
@@ -50,31 +53,36 @@
       /* Header Card */
       '<div class="lead-detail-header">' +
       '  <div class="lead-detail-top">' +
-      '    <div>' +
-      '      <div class="flex items-center gap-3 flex-wrap">' +
-      '        <h1 class="page-title">' + S.escapeHtml(lead.name) + '</h1>' +
-      '        <span class="mono text-xs text-muted" style="padding:3px 7px;background:var(--color-surface-raised);border-radius:4px;">' + lead.id + '</span>' +
+      '    <div class="flex items-start gap-3">' +
+      UI.companyLogoCircle(lead.company, 44) +
+      '      <div>' +
+      '        <div class="flex items-center gap-3 flex-wrap">' +
+      '          <h1 class="page-title">' + S.escapeHtml(lead.name) + '</h1>' +
+      '          <span class="mono text-xs text-muted" style="padding:3px 7px;background:var(--color-surface-raised);border-radius:4px;">' + lead.id + '</span>' +
       UI.stageBadge(lead.stage) +
       UI.priorityBadge(lead, state, true) +
       (atRisk ? '<span class="badge badge-danger"><span class="badge-dot"></span>At-Risk</span>' : '') +
+      '        </div>' +
+      '        <div class="text-xs text-muted mt-1">Company: <strong class="text-strong">' + S.escapeHtml(lead.company || 'Independent') + '</strong> · ' + S.escapeHtml(lead.city) + '</div>' +
+      '        <p class="text-sm text-secondary mt-2">' + S.escapeHtml(S.getNextRecommendedAction(lead)) + '</p>' +
       '      </div>' +
-      '      <p class="text-sm text-secondary mt-2">' + S.escapeHtml(S.getNextRecommendedAction(lead)) + '</p>' +
       '    </div>' +
       '    <div class="flex items-center gap-2 flex-wrap">' +
+      (canEdit ?
       '      <button type="button" class="btn btn-secondary btn-sm" id="qa-call">' + UI.icon('phone', 14) + ' Call</button>' +
       '      <button type="button" class="btn btn-secondary btn-sm" id="qa-email">' + UI.icon('mail', 14) + ' Email</button>' +
       '      <button type="button" class="btn btn-secondary btn-sm" id="qa-note">' + UI.icon('edit', 14) + ' Add Note</button>' +
       '      <button type="button" class="btn btn-secondary btn-sm" id="qa-followup">' + UI.icon('calendar', 14) + ' Schedule Follow-up</button>' +
-      '      <button type="button" class="btn btn-secondary btn-sm" id="qa-owner">' + UI.icon('users', 14) + ' Change Owner</button>' +
-      '      <button type="button" class="btn btn-secondary btn-sm" id="qa-stage">' + UI.icon('kanban', 14) + ' Update Stage</button>' +
+      (canReassign ? '      <button type="button" class="btn btn-secondary btn-sm" id="qa-owner">' + UI.icon('users', 14) + ' Change Owner</button>' : '') +
+      '      <button type="button" class="btn btn-secondary btn-sm" id="qa-stage">' + UI.icon('kanban', 14) + ' Update Stage</button>' : '<span class="badge badge-neutral">Read-only profile</span>') +
       '      <button type="button" class="btn btn-accent btn-sm" id="qa-trustlens">' + UI.icon('trustlens', 14) + ' Open TrustLens</button>' +
       '    </div>' +
       '  </div>' +
 
       '  <div class="lead-detail-meta-strip">' +
       '    <div class="meta-stat"><span class="meta-stat-label">Monthly SIP Intent</span><span class="meta-stat-val mono">' + S.formatBDT(lead.monthlyIntent) + '/mo</span></div>' +
-      '    <div class="meta-stat"><span class="meta-stat-label">Confirmed Activated SIP</span><span class="meta-stat-val mono ' + (lead.activatedMonthlyAmount ? 'text-accent' : 'text-muted') + '">' + (lead.activatedMonthlyAmount ? S.formatBDT(lead.activatedMonthlyAmount) + '/mo' : 'Not yet active') + '</span></div>' +
-      '    <div class="meta-stat"><span class="meta-stat-label">Assigned Representative</span><span class="meta-stat-val">' + S.escapeHtml(rep ? rep.displayName : 'Unassigned') + '</span></div>' +
+      '    <div class="meta-stat"><span class="meta-stat-label">Confirmed Activated SIP</span><span class="meta-stat-val mono ' + (lead.activatedMonthlyAmount ? 'text-success' : 'text-muted') + '">' + (lead.activatedMonthlyAmount ? S.formatBDT(lead.activatedMonthlyAmount) + '/mo' : 'Not yet active') + '</span></div>' +
+      '    <div class="meta-stat"><span class="meta-stat-label">Assigned Representative</span><span class="meta-stat-val flex items-center gap-2">' + (rep ? UI.userAvatarCircle(rep.name, rep.id, 22) + ' ' + S.escapeHtml(rep.displayName) : 'Unassigned') + '</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Last Contacted</span><span class="meta-stat-val">' + (lead.lastContacted ? S.formatDate(lead.lastContacted) : 'Not contacted yet') + '</span></div>' +
       '    <div class="meta-stat"><span class="meta-stat-label">Next Follow-up</span><span class="meta-stat-val">' + (lead.nextFollowup ? S.formatDate(lead.nextFollowup) : 'None scheduled') + '</span></div>' +
       '  </div>' +
@@ -112,8 +120,9 @@
       };
     });
 
-    // Quick Action 1: Call
-    container.querySelector('#qa-call').onclick = function () {
+    // Quick Actions (guarded cleanly by role visibility)
+    var qaCall = container.querySelector('#qa-call');
+    if (qaCall) qaCall.onclick = function () {
       if (!lead.consentToContact) {
         UI.toast('Contact consent is not enabled for this investor. Verify consent before calling.', 'warning');
         return;
@@ -121,8 +130,8 @@
       openLogInteractionModal(lead, 'Phone Call', function () { render(container, lead.id, activeTab); });
     };
 
-    // Quick Action 2: Email
-    container.querySelector('#qa-email').onclick = function () {
+    var qaEmail = container.querySelector('#qa-email');
+    if (qaEmail) qaEmail.onclick = function () {
       if (!lead.consentToContact || lead.unsubscribed) {
         UI.toast('Investor has unsubscribed or not granted email consent.', 'warning');
         return;
@@ -130,34 +139,35 @@
       openLogInteractionModal(lead, 'Email', function () { render(container, lead.id, activeTab); });
     };
 
-    // Quick Action 3: Add Note
-    container.querySelector('#qa-note').onclick = function () {
+    var qaNote = container.querySelector('#qa-note');
+    if (qaNote) qaNote.onclick = function () {
       activeTab = 'notes';
       render(container, lead.id, 'notes');
       var ta = container.querySelector('#new-note-input');
       if (ta) ta.focus();
     };
 
-    // Quick Action 4: Schedule Follow-up
-    container.querySelector('#qa-followup').onclick = function () {
+    var qaFu = container.querySelector('#qa-followup');
+    if (qaFu) qaFu.onclick = function () {
       window.SIPCRM.Modules.Followups.openCreateTaskModal(lead.id, function () {
         render(container, lead.id, activeTab);
       });
     };
 
-    // Quick Action 5: Change Owner
-    container.querySelector('#qa-owner').onclick = function () {
+    var qaOwner = container.querySelector('#qa-owner');
+    if (qaOwner) qaOwner.onclick = function () {
       openChangeOwnerModal(lead, state, function () { render(container, lead.id, activeTab); });
     };
 
-    // Quick Action 6: Update Stage
-    container.querySelector('#qa-stage').onclick = function () {
+    var qaStage = container.querySelector('#qa-stage');
+    if (qaStage) qaStage.onclick = function () {
       openUpdateStageModal(lead, function () { render(container, lead.id, activeTab); });
     };
 
-    // Quick Action 7: Open TrustLens
-    container.querySelector('#qa-trustlens').onclick = function () {
-      window.SIPCRM.App.navigate('trustlens', lead.id, 'analysis');
+    var qaTl = container.querySelector('#qa-trustlens');
+    if (qaTl) qaTl.onclick = function () {
+      var targetTab = state.activeRole === 'marketing_manager' ? 'radar' : 'analysis';
+      window.SIPCRM.App.navigate('trustlens', lead.id, targetTab);
     };
   }
 
@@ -172,6 +182,7 @@
       '      <div class="card-header"><h2 class="card-title">Investor profile &amp; SIP interest</h2></div>' +
       '      <div class="card-body">' +
       '        <div class="info-kv-grid">' +
+      '          <div class="info-kv-item"><span class="info-kv-label">Company / Employer</span><span class="info-kv-value flex items-center gap-2">' + UI.companyLogoCircle(lead.company, 22) + ' ' + S.escapeHtml(lead.company || 'Independent') + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">Phone Number</span><span class="info-kv-value mono">' + S.escapeHtml(lead.phone) + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">Email Address</span><span class="info-kv-value">' + S.escapeHtml(lead.email) + '</span></div>' +
       '          <div class="info-kv-item"><span class="info-kv-label">City</span><span class="info-kv-value">' + S.escapeHtml(lead.city) + '</span></div>' +

@@ -1552,8 +1552,36 @@
       }
     ];
 
-    // Hydrate defaults & journeys onto all 34 leads
-    var leads = rawLeads.map(function (l) {
+    // Realistic Bangladeshi Company Registry (illustrative investor employers)
+    var COMPANIES = [
+      { name: 'Grameenphone', code: 'GP', bg: '#0078CF', fg: '#FFFFFF' },
+      { name: 'bKash Limited', code: 'bK', bg: '#D12053', fg: '#FFFFFF' },
+      { name: 'Square Pharma', code: 'SQ', bg: '#0F5132', fg: '#FFFFFF' },
+      { name: 'BRAC', code: 'BR', bg: '#EC008C', fg: '#FFFFFF' },
+      { name: 'Unilever Bangladesh', code: 'UL', bg: '#1F36C7', fg: '#FFFFFF' },
+      { name: 'City Bank', code: 'CB', bg: '#B91C1C', fg: '#FFFFFF' },
+      { name: 'Robi Axiata', code: 'RB', bg: '#DC2626', fg: '#FFFFFF' },
+      { name: 'PRAN-RFL Group', code: 'PR', bg: '#15803D', fg: '#FFFFFF' },
+      { name: 'Walton Hi-Tech', code: 'WL', bg: '#0369A1', fg: '#FFFFFF' },
+      { name: 'ACI Limited', code: 'AC', bg: '#1D4ED8', fg: '#FFFFFF' },
+      { name: 'Eastern Bank', code: 'EB', bg: '#0E7490', fg: '#FFFFFF' },
+      { name: 'Beximco Group', code: 'BX', bg: '#334155', fg: '#FFFFFF' },
+      { name: 'Pathao Limited', code: 'PT', bg: '#E11D48', fg: '#FFFFFF' },
+      { name: 'ShopUp', code: 'SU', bg: '#EA580C', fg: '#FFFFFF' },
+      { name: 'Renata Limited', code: 'RN', bg: '#047857', fg: '#FFFFFF' },
+      { name: 'Berger Paints BD', code: 'BP', bg: '#2563EB', fg: '#FFFFFF' },
+      { name: 'BSRM Steels', code: 'BS', bg: '#991B1B', fg: '#FFFFFF' },
+      { name: 'Apex Footwear', code: 'AP', bg: '#18181B', fg: '#FFFFFF' },
+      { name: 'Meghna Group', code: 'MG', bg: '#0F766E', fg: '#FFFFFF' },
+      { name: 'Marico Bangladesh', code: 'MR', bg: '#0284C7', fg: '#FFFFFF' },
+      { name: 'Chaldal Limited', code: 'CD', bg: '#CA8A04', fg: '#FFFFFF' },
+      { name: 'Nestle Bangladesh', code: 'NS', bg: '#374151', fg: '#FFFFFF' },
+      { name: 'Standard Chartered BD', code: 'SC', bg: '#166534', fg: '#FFFFFF' },
+      { name: 'Olympic Industries', code: 'OL', bg: '#7C2D12', fg: '#FFFFFF' }
+    ];
+
+    // Hydrate defaults, company associations & journeys onto all 34 leads
+    var leads = rawLeads.map(function (l, idx) {
       var uMap = l.understandingMap || {
         how_sip_works: { state: l.journeyCompleted >= 3 ? 'verified' : 'not_discussed', updatedAt: l.lastContacted ? l.lastContacted.slice(0, 10) : null, note: '' },
         return_expectations: { state: l.trustLensAlert === 'Needs Clarification' ? 'needs_clarification' : (l.journeyCompleted >= 4 ? 'verified' : 'not_discussed'), updatedAt: null, note: '' },
@@ -1566,7 +1594,9 @@
       };
 
       var rep = users.find(function (u) { return u.id === l.assignedTo; });
+      var comp = COMPANIES[idx % COMPANIES.length];
       return Object.assign({
+        company: comp.name,
         failedAttempts: 0,
         paymentFailureEvent: false,
         escalated: false,
@@ -2346,11 +2376,12 @@
     };
 
     return {
-      version: 1,
-      activeRole: 'sales_manager',
+      version: 3,
+      activeRole: 'admin',
       activeUserId: 'USR-01',
       leadsViewMode: 'table',
       sidebarCollapsed: false,
+      companies: COMPANIES,
       users: users,
       roleProfiles: roleProfiles,
       leads: leads,

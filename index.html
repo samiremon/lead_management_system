@@ -69,30 +69,20 @@
           <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
         </div>
 
-        <div class="topbar-center">
-          <div class="global-search">
-            <span class="global-search-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            </span>
-            <input id="global-search-input" class="global-search-input" type="search" placeholder="Search leads, IDs, campaigns" autocomplete="off" aria-label="Search leads, IDs, campaigns">
-            <span class="global-search-keycap" aria-hidden="true">/</span>
-          </div>
-          <div id="global-search-results" class="search-results-dropdown" hidden></div>
-        </div>
-
         <div class="topbar-right">
-          <button id="demo-guide-btn" class="topbar-icon-btn" type="button" title="Open 16-step live presentation guide">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <button id="demo-guide-btn" class="topbar-icon-btn" type="button" title="Open complete step-by-step live walkthrough guide">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             <span class="demo-guide-label">Demo Guide</span>
           </button>
 
-          <div class="role-switcher-wrap">
-            <label for="role-switcher" class="sr-only">Active demo role</label>
-            <select id="role-switcher" class="role-select" title="Switch simulated user role">
+          <div class="role-switcher-wrap" title="Demo role preview — in a live system, role permissions are enforced automatically at login">
+            <span class="demo-view-tag">Demo View</span>
+            <label for="role-switcher" class="sr-only">Demo role preview</label>
+            <select id="role-switcher" class="role-select">
+              <option value="admin" selected>Administrator</option>
               <option value="sales_manager">Sales Manager</option>
               <option value="sales_rep">Sales Representative</option>
               <option value="marketing_manager">Marketing Manager</option>
-              <option value="admin">Administrator</option>
             </select>
           </div>
 
@@ -106,8 +96,8 @@
 
           <div class="popover-anchor">
             <button id="profile-btn" class="profile-btn" type="button" aria-label="Profile menu" aria-expanded="false">
-              <span id="profile-avatar" class="avatar-circle">SM</span>
-              <span id="profile-btn-name" class="profile-btn-name text-sm fw-500 text-strong">Kamrul Hasan</span>
+              <span id="profile-avatar-mount"></span>
+              <span id="profile-btn-name" class="profile-btn-name text-sm fw-500 text-strong">Fahim Kabir</span>
             </button>
             <div id="profile-popover" class="popover-menu" hidden></div>
           </div>

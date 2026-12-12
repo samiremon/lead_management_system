@@ -27,6 +27,7 @@
   function filterLeads(state) {
     var cutoff = Date.now() - Number(rFilters.days || 90) * 86400000;
     return state.leads.filter(function (l) {
+      if (state.activeRole === 'sales_rep' && l.assignedTo !== state.activeUserId) return false;
       if (new Date(l.createdAt).getTime() < cutoff) return false;
       if (rFilters.source && l.source !== rFilters.source) return false;
       if (rFilters.rep && l.assignedTo !== rFilters.rep) return false;
@@ -40,7 +41,10 @@
     var state = window.SIPCRM.Store.getState();
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
-    if (requestedReport) activeReport = requestedReport;
+    var allowedIds = window.SIPCRM.Permissions.getAllowedReports(state.activeRole);
+    var visibleReports = REPORTS.filter(function (r) { return allowedIds.indexOf(r.id) !== -1; });
+    if (requestedReport && allowedIds.indexOf(requestedReport) !== -1) activeReport = requestedReport;
+    if (allowedIds.indexOf(activeReport) === -1 && visibleReports.length) activeReport = visibleReports[0].id;
 
     var leads = filterLeads(state);
     var reps = state.users.filter(function (u) { return u.role === 'sales_rep'; });
@@ -81,7 +85,7 @@
       '  <div class="card">' +
       '    <div class="card-header"><h2 class="card-title">Report Library</h2></div>' +
       '    <div class="report-nav-list">' +
-      REPORTS.map(function (r) {
+      visibleReports.map(function (r) {
         return '<button type="button" class="report-nav-item ' + (activeReport === r.id ? 'active' : '') + '" data-rep-pick="' + r.id + '">' + r.label + '</button>';
       }).join('') +
       '    </div>' +

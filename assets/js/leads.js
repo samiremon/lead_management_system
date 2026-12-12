@@ -65,6 +65,7 @@
       var q = filterState.search.toLowerCase();
       list = list.filter(function (l) {
         return l.name.toLowerCase().indexOf(q) !== -1 ||
+          (l.company && l.company.toLowerCase().indexOf(q) !== -1) ||
           l.id.toLowerCase().indexOf(q) !== -1 ||
           l.phone.toLowerCase().indexOf(q) !== -1 ||
           (l.email && l.email.toLowerCase().indexOf(q) !== -1) ||
@@ -124,21 +125,29 @@
     var restoreSearchFocus = Boolean(options.restoreSearchFocus);
     var savedCaret = options.caretPos;
 
-    var viewMode = options.preferredView || state.leadsViewMode || 'table';
-    if (options.preferredView) {
+    var P = window.SIPCRM.Permissions;
+    var isMarketingLimited = state.activeRole === 'marketing_manager';
+    var canPipeline = P.canAccessRoute(state.activeRole, 'pipeline');
+    var canEdit = P.canEditLeads(state.activeRole);
+    var canReassign = P.canReassignLeads(state.activeRole);
+
+    var viewMode = !canPipeline ? 'table' : (options.preferredView || state.leadsViewMode || 'table');
+    if (options.preferredView && canPipeline) {
       state.leadsViewMode = options.preferredView;
       S.saveState(state, true);
     }
 
     var filtered = getFilteredLeads(state, scope);
     var reps = state.users.filter(function (u) { return u.role === 'sales_rep'; });
-    var selectedCount = Object.keys(selectedIds).filter(function (k) { return selectedIds[k]; }).length;
+    var selectedCount = canEdit ? Object.keys(selectedIds).filter(function (k) { return selectedIds[k]; }).length : 0;
     var extraActive = countExtraActiveFilters();
     var allActive = countAllActiveFilters();
 
     // Fixed consistent title/subtitle height across both Table and Pipeline views (zero vertical/horizontal jump!)
-    var headingTitle = scope === 'mine' ? 'My Leads' : (viewMode === 'pipeline' ? 'Sales Pipeline' : 'All Leads');
-    var headingSub = 'View, filter, and update retail SIP investor leads in Table or Pipeline view';
+    var headingTitle = scope === 'mine' ? 'My Leads' : (viewMode === 'pipeline' ? (state.activeRole === 'sales_rep' ? 'My Pipeline' : 'Sales Pipeline') : 'All Leads');
+    var headingSub = isMarketingLimited
+      ? 'Read-only marketing view — filter leads by acquisition channel, company, and campaign'
+      : 'View, filter, and update retail SIP investor leads in Table or Pipeline view';
 
     var html =
       '<div class="page-header">' +
@@ -148,17 +157,18 @@
       '  </div>' +
       '  <div class="page-actions">' +
       '    <button type="button" class="btn btn-secondary" id="leads-export-csv">' + UI.icon('download', 15) + ' Export CSV</button>' +
-      '    <button type="button" class="btn btn-primary" id="leads-add-btn">' + UI.icon('plus', 15) + ' Add Lead</button>' +
+      (canEdit ? '    <button type="button" class="btn btn-primary" id="leads-add-btn">' + UI.icon('plus', 15) + ' Add Lead</button>' : '<span class="badge badge-neutral">Limited View</span>') +
       '  </div>' +
       '</div>' +
 
       /* Locked, Left-Anchored View Switcher Bar — 0.0px movement when toggling Table <-> Pipeline */
       '<div class="view-mode-bar">' +
       '  <div class="flex items-center gap-3 flex-wrap">' +
+      (canPipeline ?
       '    <div class="segmented-control" role="group" aria-label="Lead view mode">' +
       '      <button type="button" class="segmented-btn ' + (viewMode === 'table' ? 'active' : '') + '" id="switch-table-view">' + UI.icon('table', 15) + ' Table View</button>' +
       '      <button type="button" class="segmented-btn ' + (viewMode === 'pipeline' ? 'active' : '') + '" id="switch-pipeline-view">' + UI.icon('kanban', 15) + ' Pipeline View</button>' +
-      '    </div>' +
+      '    </div>' : '') +
       '    <span class="text-xs text-muted">Showing <strong class="num text-strong">' + filtered.length + '</strong> investor lead(s)</span>' +
       '  </div>' +
       '  <div class="flex items-center gap-2">' +
@@ -171,7 +181,7 @@
       /* Compact Shared Filters Bar (preserved seamlessly between Table and Pipeline views) */
       '<div class="filters-panel">' +
       '  <div class="filters-grid">' +
-      '    <div class="form-group"><label class="form-label" for="flt-search">Search</label><input class="form-input" id="flt-search" placeholder="Name, ID, phone, email" value="' + S.escapeHtml(filterState.search) + '"></div>' +
+      '    <div class="form-group"><label class="form-label" for="flt-search">Search</label><input class="form-input" id="flt-search" placeholder="Name, company, ID, phone" value="' + S.escapeHtml(filterState.search) + '"></div>' +
       '    <div class="form-group"><label class="form-label" for="flt-stage">Lead Stage</label><select class="form-select" id="flt-stage"><option value="">All stages</option>' +
       window.SIPCRM.Constants.LEAD_STAGES.map(function (st) {
         return '<option value="' + S.escapeHtml(st) + '" ' + (filterState.stage === st ? 'selected' : '') + '>' + S.escapeHtml(st) + '</option>';
@@ -216,10 +226,11 @@
           '<div class="bulk-action-bar">' +
           '  <span class="text-sm fw-500">' + selectedCount + ' lead(s) selected</span>' +
           '  <div class="flex items-center gap-2 flex-wrap">' +
+          (canReassign ?
           '    <select id="bulk-assign-select" class="form-select" style="width:auto;height:30px;padding:0 10px;color:#111827;">' +
           '      <option value="">Bulk assign to...</option>' +
           reps.map(function (r) { return '<option value="' + r.id + '">' + S.escapeHtml(r.code) + '</option>'; }).join('') +
-          '    </select>' +
+          '    </select>' : '') +
           '    <select id="bulk-stage-select" class="form-select" style="width:auto;height:30px;padding:0 10px;color:#111827;">' +
           '      <option value="">Bulk update stage...</option>' +
           window.SIPCRM.Constants.LEAD_STAGES.map(function (st) { return '<option value="' + S.escapeHtml(st) + '">' + S.escapeHtml(st) + '</option>'; }).join('') +
@@ -234,33 +245,42 @@
       if (currentPage > totalPages) currentPage = totalPages;
       var pageSlice = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-      html += renderLeadTableCard(pageSlice, filtered.length, state);
+      html += renderLeadTableCard(pageSlice, filtered.length, state, canEdit);
     }
 
     container.innerHTML = html;
 
     // Bind segmented switcher (0px jump!)
-    container.querySelector('#switch-table-view').onclick = function () {
-      if (viewMode === 'table') return;
-      state.leadsViewMode = 'table';
-      S.saveState(state, true);
-      render(container, { scope: scope, preferredView: null });
-    };
-    container.querySelector('#switch-pipeline-view').onclick = function () {
-      if (viewMode === 'pipeline') return;
-      state.leadsViewMode = 'pipeline';
-      S.saveState(state, true);
-      render(container, { scope: scope, preferredView: null });
-    };
+    var tblBtn = container.querySelector('#switch-table-view');
+    var pipeBtn = container.querySelector('#switch-pipeline-view');
+    if (tblBtn) {
+      tblBtn.onclick = function () {
+        if (viewMode === 'table') return;
+        state.leadsViewMode = 'table';
+        S.saveState(state, true);
+        render(container, { scope: scope, preferredView: null });
+      };
+    }
+    if (pipeBtn) {
+      pipeBtn.onclick = function () {
+        if (viewMode === 'pipeline') return;
+        state.leadsViewMode = 'pipeline';
+        S.saveState(state, true);
+        render(container, { scope: scope, preferredView: null });
+      };
+    }
 
     container.querySelector('#toggle-more-filters').onclick = function () {
       showMoreFilters = !showMoreFilters;
       render(container, { scope: scope, preferredView: null });
     };
 
-    container.querySelector('#leads-add-btn').onclick = function () {
-      window.SIPCRM.Modules.LeadCapture.openModal();
-    };
+    var addBtn = container.querySelector('#leads-add-btn');
+    if (addBtn) {
+      addBtn.onclick = function () {
+        window.SIPCRM.Modules.LeadCapture.openModal();
+      };
+    }
     container.querySelector('#leads-export-csv').onclick = function () {
       exportLeadsCsv(filtered, state);
     };
@@ -416,11 +436,22 @@
       };
     }
 
+    // Entire row is clickable -> opens Lead Profile (ignoring clicks on checkbox, priority badge, or buttons)
+    container.querySelectorAll('tr[data-row-lead]').forEach(function (tr) {
+      tr.addEventListener('click', function (e) {
+        if (e.target.closest('input, button, a, label')) return;
+        window.SIPCRM.App.navigate('lead-detail', tr.getAttribute('data-row-lead'));
+      });
+    });
+
     container.querySelectorAll('[data-open-lead]').forEach(function (btn) {
       btn.onclick = function () { window.SIPCRM.App.navigate('lead-detail', btn.getAttribute('data-open-lead')); };
     });
     container.querySelectorAll('[data-quick-fu]').forEach(function (btn) {
-      btn.onclick = function () { window.SIPCRM.Modules.Followups.openCreateTaskModal(btn.getAttribute('data-quick-fu')); };
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        window.SIPCRM.Modules.Followups.openCreateTaskModal(btn.getAttribute('data-quick-fu'));
+      };
     });
 
     container.querySelectorAll('[data-page]').forEach(function (btn) {
@@ -431,7 +462,7 @@
     });
   }
 
-  function renderLeadTableCard(rows, totalCount, state) {
+  function renderLeadTableCard(rows, totalCount, state, canEdit) {
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
     var today = S.todayISO();
@@ -440,7 +471,7 @@
       return '<div class="card">' + UI.emptyState(
         'No leads match these filters',
         'Try clearing one or more filters or capture a new retail SIP lead.',
-        '<button type="button" class="btn btn-primary" onclick="window.SIPCRM.Modules.LeadCapture.openModal()">Add Lead</button>'
+        canEdit ? '<button type="button" class="btn btn-primary" onclick="window.SIPCRM.Modules.LeadCapture.openModal()">Add Lead</button>' : ''
       ) + '</div>';
     }
 
@@ -451,9 +482,9 @@
 
     var thead =
       '<tr>' +
-      '<th style="width:36px;"><input type="checkbox" class="table-checkbox" id="lead-select-all" aria-label="Select all leads on page"></th>' +
+      (canEdit ? '<th style="width:36px;"><input type="checkbox" class="table-checkbox" id="lead-select-all" aria-label="Select all leads on page"></th>' : '') +
       (visibleColumns.id ? '<th class="sortable" data-sort="id">Lead ID' + sortArrow('id') + '</th>' : '') +
-      '<th class="sortable" data-sort="name">Investor Name' + sortArrow('name') + '</th>' +
+      '<th class="sortable" data-sort="name">Investor &amp; Company' + sortArrow('name') + '</th>' +
       (visibleColumns.phone ? '<th>Phone</th>' : '') +
       (visibleColumns.email ? '<th>Email</th>' : '') +
       (visibleColumns.source ? '<th class="sortable" data-sort="source">Source' + sortArrow('source') + '</th>' : '') +
@@ -472,14 +503,17 @@
       var rep = S.getRepById(state, l.assignedTo);
       var atRisk = S.isLeadAtRisk(l, state);
       var overdueFu = l.nextFollowup && l.nextFollowup < today && l.stage !== 'Active SIP';
-      var checked = Boolean(selectedIds[l.id]);
-      return '<tr class="' + (checked ? 'is-selected' : '') + '">' +
-        '<td><input type="checkbox" class="table-checkbox" data-lead-cb="' + l.id + '" ' + (checked ? 'checked' : '') + ' aria-label="Select ' + S.escapeHtml(l.name) + '"></td>' +
+      var checked = canEdit && Boolean(selectedIds[l.id]);
+      return '<tr class="row-clickable ' + (checked ? 'is-selected' : '') + '" data-row-lead="' + l.id + '">' +
+        (canEdit ? '<td><input type="checkbox" class="table-checkbox" data-lead-cb="' + l.id + '" ' + (checked ? 'checked' : '') + ' aria-label="Select ' + S.escapeHtml(l.name) + '"></td>' : '') +
         (visibleColumns.id ? '<td class="mono text-xs text-muted">' + l.id + '</td>' : '') +
         '<td>' +
-        '  <div class="lead-name-cell">' +
-        '    <button type="button" class="lead-name-link" data-open-lead="' + l.id + '">' + S.escapeHtml(l.name) + '</button>' +
-        '    <span class="text-xs text-muted">' + S.escapeHtml(l.city) + (atRisk ? ' · <span class="text-danger fw-500">At-risk</span>' : '') + '</span>' +
+        '  <div class="flex items-center gap-3">' +
+        UI.companyLogoCircle(l.company, 32) +
+        '    <div class="lead-name-cell">' +
+        '      <button type="button" class="lead-name-link" data-open-lead="' + l.id + '">' + S.escapeHtml(l.name) + '</button>' +
+        '      <span class="text-xs text-muted">' + S.escapeHtml(l.company || 'Independent') + ' · ' + S.escapeHtml(l.city) + (atRisk ? ' · <span class="text-danger fw-500">At-risk</span>' : '') + '</span>' +
+        '    </div>' +
         '  </div>' +
         '</td>' +
         (visibleColumns.phone ? '<td class="mono text-xs">' + S.escapeHtml(l.phone) + '</td>' : '') +
@@ -496,7 +530,7 @@
         '<td class="text-right">' +
         '  <div class="flex items-center justify-end gap-1">' +
         '    <button type="button" class="btn btn-ghost btn-sm" data-open-lead="' + l.id + '" title="Open lead details">Open</button>' +
-        '    <button type="button" class="btn btn-ghost btn-icon sm" data-quick-fu="' + l.id + '" title="Schedule follow-up">' + UI.icon('calendar', 14) + '</button>' +
+        (canEdit ? '    <button type="button" class="btn btn-ghost btn-icon sm" data-quick-fu="' + l.id + '" title="Schedule follow-up">' + UI.icon('calendar', 14) + '</button>' : '') +
         '  </div>' +
         '</td>' +
         '</tr>';

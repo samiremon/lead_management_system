@@ -51,7 +51,10 @@
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
 
-    if (requestedSubtab === 'wizard') {
+    var canManage = window.SIPCRM.Permissions.canManageMarketing(state.activeRole);
+    if (!canManage) wizardOpen = false;
+
+    if (requestedSubtab === 'wizard' && canManage) {
       if (!draft) resetDraft(state);
       wizardOpen = true;
     }
@@ -79,7 +82,7 @@
       '  </div>' +
       '  <div class="page-actions">' +
       '    <button type="button" class="btn btn-secondary" id="ec-open-radar">' + UI.icon('radar', 15) + ' Confusion Radar</button>' +
-      '    <button type="button" class="btn btn-primary" id="ec-create-btn">' + UI.icon('plus', 15) + ' Create Campaign</button>' +
+      (canManage ? '    <button type="button" class="btn btn-primary" id="ec-create-btn">' + UI.icon('plus', 15) + ' Create Campaign</button>' : '<span class="badge badge-neutral">View-only</span>') +
       '  </div>' +
       '</div>' +
 
@@ -117,11 +120,14 @@
       '    </tbody></table></div>' +
       '</div>';
 
-    container.querySelector('#ec-create-btn').onclick = function () {
-      resetDraft(state);
-      wizardOpen = true;
-      render(container);
-    };
+    var createBtn = container.querySelector('#ec-create-btn');
+    if (createBtn) {
+      createBtn.onclick = function () {
+        resetDraft(state);
+        wizardOpen = true;
+        render(container);
+      };
+    }
     container.querySelector('#ec-open-radar').onclick = function () {
       window.SIPCRM.App.navigate('trustlens', null, 'radar');
     };

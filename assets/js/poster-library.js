@@ -13,14 +13,16 @@
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
 
+    var canManage = window.SIPCRM.Permissions.canManageMarketing(state.activeRole);
+
     container.innerHTML =
       '<div class="page-header">' +
       '  <div class="page-header-copy">' +
       '    <h1 class="page-title">Poster Library</h1>' +
-      '    <p class="page-subtitle">Manage promotional SIP visuals, upload custom posters, and deploy them across campaigns and landing pages</p>' +
+      '    <p class="page-subtitle">' + (canManage ? 'Manage promotional SIP visuals, upload custom posters, and deploy them across campaigns and landing pages' : 'View-only promotional SIP poster catalog (Marketing Manager or Admin can upload and edit)') + '</p>' +
       '  </div>' +
       '  <div class="page-actions">' +
-      '    <label class="btn btn-primary" style="cursor:pointer;">' + UI.icon('upload', 15) + ' Upload Poster<input type="file" id="poster-upload-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;"></label>' +
+      (canManage ? '    <label class="btn btn-primary" style="cursor:pointer;">' + UI.icon('upload', 15) + ' Upload Poster<input type="file" id="poster-upload-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;"></label>' : '<span class="badge badge-neutral">View-only</span>') +
       '  </div>' +
       '</div>' +
 
@@ -41,19 +43,20 @@
           '  <div class="flex items-center justify-between text-xs text-muted mono"><span>Uploaded ' + S.formatDate(p.uploadedAt) + '</span><span>Used ' + (p.usageCount || 0) + '×</span></div>' +
           '  <div class="flex items-center gap-1 flex-wrap mt-2 pt-2" style="border-top:1px solid var(--color-border);">' +
           '    <button type="button" class="btn btn-secondary btn-sm" data-pst-preview="' + p.id + '">Preview</button>' +
+          (canManage ?
           '    <button type="button" class="btn btn-secondary btn-sm" data-pst-email="' + p.id + '">Use in Email</button>' +
           '    <button type="button" class="btn btn-secondary btn-sm" data-pst-lp="' + p.id + '">Use in Page</button>' +
           '    <button type="button" class="btn btn-ghost btn-sm" data-pst-rename="' + p.id + '">Rename</button>' +
           '    <button type="button" class="btn btn-ghost btn-sm" data-pst-assign="' + p.id + '">Campaign</button>' +
-          '    <button type="button" class="btn btn-ghost btn-sm text-danger" data-pst-del="' + p.id + '">Delete</button>' +
+          '    <button type="button" class="btn btn-ghost btn-sm text-danger" data-pst-del="' + p.id + '">Delete</button>' : '') +
           '  </div>' +
           '</div>' +
           '</div>';
       }).join('') +
       '</div>';
 
-    // Upload Poster File (supports PNG/JPEG/WebP/SVG; falls back cleanly to ObjectURL if large)
-    container.querySelector('#poster-upload-input').onchange = function (e) {
+    var upInput = container.querySelector('#poster-upload-input');
+    if (upInput) upInput.onchange = function (e) {
       var file = e.target.files && e.target.files[0];
       if (!file) return;
       var objectUrl = URL.createObjectURL(file);

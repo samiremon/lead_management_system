@@ -6,7 +6,7 @@
 (function () {
   window.SIPCRM = window.SIPCRM || {};
 
-  var STORAGE_KEY = 'idlc_sip_workspace_state_v2';
+  var STORAGE_KEY = 'idlc_sip_workspace_state_v3';
   var memoryFallback = null;
   var storageAvailable = true;
   var listeners = [];
@@ -404,6 +404,7 @@
     var lead = {
       id: newId,
       name: payload.name.trim(),
+      company: (payload.company || 'Independent / Self-Employed').trim(),
       phone: normalizePhone(payload.phone),
       email: (payload.email || '').trim().toLowerCase(),
       city: payload.city || 'Dhaka',
@@ -704,6 +705,158 @@
     return state.campaigns.find(function (c) { return c.id === id; }) || null;
   }
 
+  /* ---------- Centralized Role-Based Access Control Matrix ---------- */
+  var ROLE_MATRIX = {
+    sales_rep: {
+      label: 'Sales Representative',
+      dashboard: 'personal',
+      myLeads: 'full',
+      allLeads: 'none',
+      pipeline: 'personal',
+      followups: 'personal',
+      activities: 'personal',
+      momentum: 'assigned',
+      trustlens: 'assigned',
+      campaignIntelligence: 'none',
+      emailCampaigns: 'none',
+      landingPages: 'none',
+      posterLibrary: 'none',
+      salesTeam: 'none',
+      reports: 'personal',
+      settings: 'none'
+    },
+    sales_manager: {
+      label: 'Sales Manager',
+      dashboard: 'team',
+      myLeads: 'full',
+      allLeads: 'full',
+      pipeline: 'team',
+      followups: 'team',
+      activities: 'team',
+      momentum: 'all',
+      trustlens: 'team',
+      campaignIntelligence: 'view',
+      emailCampaigns: 'view',
+      landingPages: 'view',
+      posterLibrary: 'view',
+      salesTeam: 'manage',
+      reports: 'team',
+      settings: 'limited'
+    },
+    marketing_manager: {
+      label: 'Marketing Manager',
+      dashboard: 'marketing',
+      myLeads: 'none',
+      allLeads: 'limited',
+      pipeline: 'none',
+      followups: 'none',
+      activities: 'none',
+      momentum: 'insights',
+      trustlens: 'campaign',
+      campaignIntelligence: 'manage',
+      emailCampaigns: 'manage',
+      landingPages: 'manage',
+      posterLibrary: 'manage',
+      salesTeam: 'none',
+      reports: 'marketing',
+      settings: 'limited'
+    },
+    admin: {
+      label: 'Administrator',
+      dashboard: 'team',
+      myLeads: 'full',
+      allLeads: 'full',
+      pipeline: 'all',
+      followups: 'all',
+      activities: 'all',
+      momentum: 'full',
+      trustlens: 'full',
+      campaignIntelligence: 'full',
+      emailCampaigns: 'full',
+      landingPages: 'full',
+      posterLibrary: 'full',
+      salesTeam: 'manage',
+      reports: 'all',
+      settings: 'full'
+    }
+  };
+
+  var ROUTE_TO_FEATURE = {
+    'overview': 'dashboard',
+    'my-leads': 'myLeads',
+    'all-leads': 'allLeads',
+    'pipeline': 'pipeline',
+    'followups': 'followups',
+    'activities': 'activities',
+    'momentum': 'momentum',
+    'trustlens': 'trustlens',
+    'campaign-intelligence': 'campaignIntelligence',
+    'landing-pages': 'landingPages',
+    'email-campaigns': 'emailCampaigns',
+    'poster-library': 'posterLibrary',
+    'sales-team': 'salesTeam',
+    'reports': 'reports',
+    'settings': 'settings'
+  };
+
+  var Permissions = {
+    getMatrix: function (role) {
+      return ROLE_MATRIX[role] || ROLE_MATRIX.admin;
+    },
+    getLevel: function (role, feature) {
+      var m = ROLE_MATRIX[role] || ROLE_MATRIX.admin;
+      return m[feature] || 'none';
+    },
+    canAccessRoute: function (role, route) {
+      if (route === 'lead-detail') {
+        return true;
+      }
+      var feat = ROUTE_TO_FEATURE[route];
+      if (!feat) return true;
+      return this.getLevel(role, feat) !== 'none';
+    },
+    canManageMarketing: function (role) {
+      return role === 'marketing_manager' || role === 'admin';
+    },
+    canReassignLeads: function (role) {
+      return role === 'sales_manager' || role === 'admin';
+    },
+    canEditLeads: function (role) {
+      return role !== 'marketing_manager';
+    },
+    canEditRecoveryRules: function (role) {
+      return role === 'admin';
+    },
+    canEditKnowledgeBase: function (role) {
+      return role === 'admin';
+    },
+    getAllowedSettingsSections: function (role) {
+      if (role === 'admin') {
+        return ['profile', 'team', 'stages', 'priority', 'assignment', 'sla', 'momentum', 'communication', 'templates', 'landing', 'kb', 'demo'];
+      }
+      if (role === 'sales_manager') {
+        return ['profile', 'team', 'stages', 'priority', 'assignment', 'sla'];
+      }
+      if (role === 'marketing_manager') {
+        return ['profile', 'communication', 'templates', 'landing'];
+      }
+      return [];
+    },
+    getAllowedReports: function (role) {
+      if (role === 'sales_rep') {
+        return ['acquisition', 'conversion', 'followup', 'onboarding', 'activation', 'contribution'];
+      }
+      if (role === 'sales_manager') {
+        return ['acquisition', 'conversion', 'sales_rep', 'source', 'followup', 'onboarding', 'activation', 'contribution', 'momentum'];
+      }
+      if (role === 'marketing_manager') {
+        return ['acquisition', 'source', 'conversion', 'trustlens'];
+      }
+      return ['acquisition', 'conversion', 'sales_rep', 'source', 'followup', 'onboarding', 'activation', 'contribution', 'momentum', 'trustlens'];
+    }
+  };
+
+  window.SIPCRM.Permissions = Permissions;
   window.SIPCRM.Store = {
     getState: loadState,
     saveState: saveState,

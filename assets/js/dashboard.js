@@ -183,14 +183,17 @@
       var act = rl.filter(function (l) { return l.stage === 'Active SIP'; }).length;
       var pct = Math.round((rl.length / maxAssigned) * 100);
       var actPct = rl.length ? Math.round((act / rl.length) * 100) : 0;
-      return '<div class="action-row" data-dash-route="sales-team" data-dash-param="' + r.id + '">' +
+      return '<div class="action-row" data-dash-route="' + (window.SIPCRM.Permissions.canAccessRoute(state.activeRole, 'sales-team') ? 'sales-team' : 'overview') + '" data-dash-param="' + r.id + '">' +
+        '<div class="flex items-center gap-3 flex-1">' +
+        UI.userAvatarCircle(r.name, r.id, 30) +
         '<div class="flex-1">' +
         '  <div class="flex items-center justify-between mb-1">' +
         '    <span class="action-row-title">' + S.escapeHtml(r.code) + ' <span class="text-muted fw-400">· ' + S.escapeHtml(r.name) + '</span></span>' +
         '    <span class="mono text-xs text-strong">' + act + ' active / ' + rl.length + ' assigned</span>' +
         '  </div>' +
-        '  <div class="progress-track" style="height:8px;"><div class="progress-fill navy" style="width:' + pct + '%;position:relative;"><div style="height:100%;width:' + actPct + '%;background:var(--color-accent);"></div></div></div>' +
+        '  <div class="progress-track" style="height:8px;"><div class="progress-fill navy" style="width:' + pct + '%;position:relative;"><div style="height:100%;width:' + actPct + '%;background:var(--color-success);"></div></div></div>' +
         '  <div class="text-xs text-muted mt-1">Contacted: ' + contacted + ' · Qualified: ' + qual + ' · Activated: ' + act + '</div>' +
+        '</div>' +
         '</div>' +
         '</div>';
     }).join('');
@@ -225,38 +228,49 @@
 
     var trendData = buildTrendData(m.scopedLeads, selectedRange);
 
+    var P = window.SIPCRM.Permissions;
+    var role = state.activeRole;
+    var isRep = role === 'sales_rep';
+    var isMkt = role === 'marketing_manager';
+    var leadListRoute = isRep ? 'my-leads' : 'all-leads';
+    var dashSubtitle = isRep
+      ? 'Personal sales dashboard — your assigned leads, daily follow-ups, and SIP activations'
+      : (isMkt
+        ? 'Marketing overview — acquisition channels, lead volume, and campaign performance'
+        : 'Team overview — retail SIP lead acquisition, investor activation progress, and pending actions');
+
     container.innerHTML =
       '<div class="page-header">' +
       '  <div class="page-header-copy">' +
-      '    <h1 class="page-title">Overview</h1>' +
-      '    <p class="page-subtitle">Retail SIP lead acquisition, investor activation progress, and pending actions' + (state.activeRole === 'sales_rep' ? ' — filtered to your assigned portfolio' : '') + '</p>' +
+      '    <h1 class="page-title">' + (isRep ? 'My Overview' : (isMkt ? 'Marketing Overview' : 'Overview')) + '</h1>' +
+      '    <p class="page-subtitle">' + dashSubtitle + '</p>' +
       '  </div>' +
       '  <div class="page-actions">' +
-      '    <button type="button" class="btn btn-secondary" id="dash-import-leads">' + UI.icon('upload', 15) + ' Import Leads</button>' +
-      '    <button type="button" class="btn btn-secondary" id="dash-create-followup">' + UI.icon('calendar', 15) + ' Create Follow-up</button>' +
-      '    <button type="button" class="btn btn-primary" id="dash-add-lead">' + UI.icon('plus', 15) + ' Add Lead</button>' +
+      (!isMkt ? '    <button type="button" class="btn btn-secondary" id="dash-import-leads">' + UI.icon('upload', 15) + ' Import Leads</button>' : '') +
+      (!isMkt ? '    <button type="button" class="btn btn-secondary" id="dash-create-followup">' + UI.icon('calendar', 15) + ' Create Follow-up</button>' : '') +
+      (!isMkt ? '    <button type="button" class="btn btn-primary" id="dash-add-lead">' + UI.icon('plus', 15) + ' Add Lead</button>' : '<button type="button" class="btn btn-primary" data-dash-route="email-campaigns">' + UI.icon('mail', 15) + ' Manage Campaigns</button>') +
       '  </div>' +
       '</div>' +
 
-      /* Quick Actions Strip */
+      /* Quick Actions Strip (Role-filtered) */
       '<div class="quick-actions-strip">' +
       '  <div class="flex items-center gap-2 flex-wrap">' +
       '    <span class="text-xs fw-500 text-muted">Quick jump:</span>' +
-      '    <button type="button" class="btn btn-ghost btn-sm" data-dash-route="pipeline">' + UI.icon('kanban', 14) + ' Open Pipeline</button>' +
-      '    <button type="button" class="btn btn-ghost btn-sm" data-dash-route="momentum">' + UI.icon('momentum', 14) + ' Momentum Recovery Queue</button>' +
-      '    <button type="button" class="btn btn-ghost btn-sm" data-dash-route="trustlens">' + UI.icon('trustlens', 14) + ' Analyze Conversation</button>' +
-      '    <button type="button" class="btn btn-ghost btn-sm" data-dash-route="email-campaigns">' + UI.icon('mail', 14) + ' Create Campaign</button>' +
+      (P.canAccessRoute(role, 'pipeline') ? '    <button type="button" class="btn btn-ghost btn-sm" data-dash-route="pipeline">' + UI.icon('kanban', 14) + ' Open Pipeline</button>' : '') +
+      '    <button type="button" class="btn btn-ghost btn-sm" data-dash-route="momentum">' + UI.icon('momentum', 14) + (isMkt ? ' Momentum Insights' : ' Momentum Recovery Queue') + '</button>' +
+      '    <button type="button" class="btn btn-ghost btn-sm" data-dash-route="trustlens">' + UI.icon('trustlens', 14) + (isMkt ? ' Confusion Radar' : ' Analyze Conversation') + '</button>' +
+      (P.canAccessRoute(role, 'email-campaigns') ? '    <button type="button" class="btn btn-ghost btn-sm" data-dash-route="email-campaigns">' + UI.icon('mail', 14) + (P.canManageMarketing(role) ? ' Create Campaign' : ' View Campaigns') + '</button>' : '') +
       '  </div>' +
       '  <span class="text-xs text-muted">Illustrative demo data · All currency values in BDT</span>' +
       '</div>' +
 
       /* 8 Top KPI Cards */
       '<section class="kpi-grid-8" aria-label="Key business metrics">' +
-      renderKpiCard('Total Leads', m.totalLeads, '+14% vs prior 30d', 'up', 'All retail investor leads captured across every channel.', 'all-leads') +
-      renderKpiCard('New Leads', m.newLeads, '+2 this week', 'up', 'Newly captured leads awaiting initial contact.', 'all-leads') +
-      renderKpiCard('Qualified Leads', m.qualifiedLeads, '+18% vs prior 30d', 'up', 'Leads confirmed qualified or further along the onboarding path.', 'pipeline') +
-      renderKpiCard('Follow-ups Due', m.followupsDue, overdueTasks.length + ' overdue today', overdueTasks.length > 0 ? 'down' : 'flat', 'Open follow-up tasks scheduled for today or already overdue.', 'followups') +
-      renderKpiCard('At-Risk Leads', m.atRiskLeads.length, 'SLA monitor active', m.atRiskLeads.length > 0 ? 'down' : 'up', 'Leads stalled in KYC, Mandate, First Installment, or past response SLA.', 'momentum', 'is-alert') +
+      renderKpiCard('Total Leads', m.totalLeads, '+14% vs prior 30d', 'up', 'All retail investor leads captured across every channel.', leadListRoute) +
+      renderKpiCard('New Leads', m.newLeads, '+2 this week', 'up', 'Newly captured leads awaiting initial contact.', leadListRoute) +
+      renderKpiCard('Qualified Leads', m.qualifiedLeads, '+18% vs prior 30d', 'up', 'Leads confirmed qualified or further along the onboarding path.', P.canAccessRoute(role, 'pipeline') ? 'pipeline' : leadListRoute) +
+      renderKpiCard('Follow-ups Due', m.followupsDue, overdueTasks.length + ' overdue today', overdueTasks.length > 0 ? 'down' : 'flat', 'Open follow-up tasks scheduled for today or already overdue.', P.canAccessRoute(role, 'followups') ? 'followups' : 'reports') +
+      renderKpiCard('At-Risk Leads', m.atRiskLeads.length, 'Monitor active', m.atRiskLeads.length > 0 ? 'down' : 'up', 'Leads stalled in KYC, Mandate, First Installment, or past response timeline.', 'momentum', 'is-alert') +
       renderKpiCard('Active SIP Investors', m.activeSipCount, '+2 this month', 'up', 'Investors with confirmed first installment and active monthly SIP.', 'reports', 'is-confirmed') +
       renderKpiCard('Potential Monthly SIP', S.formatBDT(m.potentialMonthly), 'Unconfirmed intent', 'flat', 'Stated monthly investment intention of active non-activated leads. Not booked business.', 'reports') +
       renderKpiCard('Activated Monthly SIP', S.formatBDT(m.activatedMonthly), 'Confirmed debits', 'up', 'Confirmed recurring monthly SIP contributions from active investors only.', 'reports', 'is-confirmed') +
@@ -395,15 +409,21 @@
       '      <div class="action-list">' +
       (m.atRiskLeads.length ? m.atRiskLeads.slice(0, 5).map(function (l) {
         return '<div class="action-row" data-dash-route="lead-detail" data-dash-param="' + l.id + '">' +
+          '<div class="flex items-center gap-2">' +
+          UI.companyLogoCircle(l.company, 28) +
           '<div>' +
           '  <div class="action-row-title">' + S.escapeHtml(l.name) + ' <span class="mono text-xs text-muted">' + S.formatBDT(l.monthlyIntent) + '/mo</span></div>' +
-          '  <div class="action-row-meta">' + S.escapeHtml(l.stage) + ' · ' + (l.daysInMilestone || 1) + 'd in stage</div>' +
+          '  <div class="action-row-meta">' + S.escapeHtml(l.company || 'Independent') + ' · ' + S.escapeHtml(l.stage) + '</div>' +
+          '</div>' +
           '</div>' +
           UI.priorityBadge(l, state, true) +
           '</div>';
       }).join('') : highPriorityLeads.map(function (l) {
         return '<div class="action-row" data-dash-route="lead-detail" data-dash-param="' + l.id + '">' +
-          '<div><div class="action-row-title">' + S.escapeHtml(l.name) + '</div><div class="action-row-meta">' + S.escapeHtml(l.stage) + '</div></div>' +
+          '<div class="flex items-center gap-2">' +
+          UI.companyLogoCircle(l.company, 28) +
+          '<div><div class="action-row-title">' + S.escapeHtml(l.name) + '</div><div class="action-row-meta">' + S.escapeHtml(l.company || 'Independent') + ' · ' + S.escapeHtml(l.stage) + '</div></div>' +
+          '</div>' +
           UI.priorityBadge(l, state, true) +
           '</div>';
       }).join('')) +
@@ -422,7 +442,10 @@
       '      <div class="action-list mb-4">' +
       recentLeads.slice(0, 3).map(function (l) {
         return '<div class="action-row" data-dash-route="lead-detail" data-dash-param="' + l.id + '">' +
-          '<div><div class="action-row-title">' + S.escapeHtml(l.name) + '</div><div class="action-row-meta">' + S.escapeHtml(l.source) + ' · ' + S.formatBDT(l.monthlyIntent) + '/mo</div></div>' +
+          '<div class="flex items-center gap-2">' +
+          UI.companyLogoCircle(l.company, 26) +
+          '<div><div class="action-row-title">' + S.escapeHtml(l.name) + '</div><div class="action-row-meta">' + S.escapeHtml(l.company || 'Independent') + ' · ' + S.formatBDT(l.monthlyIntent) + '/mo</div></div>' +
+          '</div>' +
           UI.stageBadge(l.stage) +
           '</div>';
       }).join('') +
@@ -462,15 +485,12 @@
       }
     });
 
-    container.querySelector('#dash-add-lead').onclick = function () {
-      window.SIPCRM.Modules.LeadCapture.openModal();
-    };
-    container.querySelector('#dash-import-leads').onclick = function () {
-      window.SIPCRM.Modules.LeadCapture.openImportModal();
-    };
-    container.querySelector('#dash-create-followup').onclick = function () {
-      window.SIPCRM.Modules.Followups.openCreateTaskModal();
-    };
+    var addLeadBtn = container.querySelector('#dash-add-lead');
+    if (addLeadBtn) addLeadBtn.onclick = function () { window.SIPCRM.Modules.LeadCapture.openModal(); };
+    var impBtn = container.querySelector('#dash-import-leads');
+    if (impBtn) impBtn.onclick = function () { window.SIPCRM.Modules.LeadCapture.openImportModal(); };
+    var fuBtn = container.querySelector('#dash-create-followup');
+    if (fuBtn) fuBtn.onclick = function () { window.SIPCRM.Modules.Followups.openCreateTaskModal(); };
   }
 
   function renderKpiCard(label, value, delta, deltaDir, tooltip, route, extraClass) {

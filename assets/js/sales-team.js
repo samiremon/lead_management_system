@@ -67,7 +67,7 @@
         return '<div class="rep-card">' +
           '<div class="flex items-center justify-between gap-3">' +
           '  <div class="flex items-center gap-3">' +
-          '    <span class="avatar-circle lg">' + initials + '</span>' +
+          UI.userAvatarCircle(r.name, r.id, 44) +
           '    <div><div class="text-sm fw-600 text-strong">' + S.escapeHtml(r.code) + '</div><div class="text-xs text-secondary">' + S.escapeHtml(r.name) + ' · ' + S.escapeHtml(r.territory) + '</div></div>' +
           '  </div>' +
           (st.overdueTasks.length ? '<span class="badge badge-danger">' + st.overdueTasks.length + ' overdue</span>' : '<span class="badge badge-success">On SLA</span>') +
@@ -130,9 +130,12 @@
     container.innerHTML =
       '<div class="mb-3"><button type="button" class="btn btn-secondary btn-sm" id="rep-back">' + UI.icon('chevronLeft', 14) + ' ' + S.escapeHtml(backLabel) + '</button></div>' +
       '<div class="page-header">' +
-      '  <div class="page-header-copy">' +
-      '    <h1 class="page-title">' + S.escapeHtml(rep.displayName) + '</h1>' +
-      '    <p class="page-subtitle">' + S.escapeHtml(rep.territory + ' · ' + rep.email + ' · ' + rep.phone) + '</p>' +
+      '  <div class="flex items-center gap-3">' +
+      UI.userAvatarCircle(rep.name, rep.id, 46) +
+      '    <div class="page-header-copy">' +
+      '      <h1 class="page-title">' + S.escapeHtml(rep.displayName) + '</h1>' +
+      '      <p class="page-subtitle">' + S.escapeHtml(rep.territory + ' · ' + rep.email + ' · ' + rep.phone) + '</p>' +
+      '    </div>' +
       '  </div>' +
       '  <div class="page-actions"><button type="button" class="btn btn-primary" id="rep-reassign-btn">Reassign Lead</button></div>' +
       '</div>' +

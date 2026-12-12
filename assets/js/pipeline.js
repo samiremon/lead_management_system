@@ -27,9 +27,15 @@
       var cardsHtml = colLeads.length ? colLeads.map(function (l) {
         var rep = S.getRepById(state, l.assignedTo);
         var atRisk = S.isLeadAtRisk(l, state);
-        return '<div class="pipeline-card ' + (atRisk ? 'at-risk' : '') + '" draggable="true" data-card-lead="' + l.id + '">' +
+        return '<div class="pipeline-card ' + (atRisk ? 'at-risk' : '') + '" draggable="true" data-card-lead="' + l.id + '" role="button" tabindex="0" aria-label="Open ' + S.escapeHtml(l.name) + ' profile">' +
           '<div class="flex items-start justify-between gap-2">' +
-          '  <button type="button" class="pipeline-card-name" data-pipe-open="' + l.id + '">' + S.escapeHtml(l.name) + '</button>' +
+          '  <div class="flex items-center gap-2 min-w-0">' +
+          UI.companyLogoCircle(l.company, 28) +
+          '    <div style="min-width:0;">' +
+          '      <div class="pipeline-card-name truncate">' + S.escapeHtml(l.name) + '</div>' +
+          '      <div class="text-xs text-muted truncate">' + S.escapeHtml(l.company || 'Independent') + '</div>' +
+          '    </div>' +
+          '  </div>' +
           UI.priorityBadge(l, state, true) +
           '</div>' +
           '<div class="flex items-center justify-between">' +
@@ -77,15 +83,22 @@
       if (boardEl) boardEl.scrollBy({ left: 560, behavior: 'smooth' });
     };
 
-    // Bind card open & drag events
-    mountEl.querySelectorAll('[data-pipe-open]').forEach(function (btn) {
-      btn.onclick = function () {
-        window.SIPCRM.App.navigate('lead-detail', btn.getAttribute('data-pipe-open'));
-      };
-    });
-
+    // Entire pipeline card box is clickable -> opens Lead Profile (drag-safe!)
+    var isDraggingCard = false;
     mountEl.querySelectorAll('.pipeline-card').forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        if (isDraggingCard) return;
+        if (e.target.closest('[data-explain-priority], button, a')) return;
+        window.SIPCRM.App.navigate('lead-detail', card.getAttribute('data-card-lead'));
+      });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          window.SIPCRM.App.navigate('lead-detail', card.getAttribute('data-card-lead'));
+        }
+      });
       card.addEventListener('dragstart', function (e) {
+        isDraggingCard = true;
         draggedLeadId = card.getAttribute('data-card-lead');
         card.classList.add('dragging');
         if (e.dataTransfer) {
@@ -96,6 +109,7 @@
       card.addEventListener('dragend', function () {
         card.classList.remove('dragging');
         mountEl.querySelectorAll('.pipeline-column').forEach(function (c) { c.classList.remove('drag-over'); });
+        setTimeout(function () { isDraggingCard = false; }, 60);
       });
     });
 

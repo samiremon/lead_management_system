@@ -203,7 +203,17 @@
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
 
+    var P = window.SIPCRM.Permissions;
+    var tlLevel = P.getLevel(state.activeRole, 'trustlens'); // assigned | team | campaign | full
+    var canEditKb = P.canEditKnowledgeBase(state.activeRole);
+
     if (requestedSubtab) activeTab = requestedSubtab;
+    if (tlLevel === 'campaign' && ['radar', 'kb'].indexOf(activeTab) === -1) {
+      activeTab = 'radar';
+    }
+    if (tlLevel === 'assigned' && activeTab === 'radar') {
+      activeTab = 'analysis';
+    }
     if (requestedLeadId) {
       selectedLeadId = requestedLeadId;
       var matchedSample = state.trustLensSamples.find(function (s) { return s.leadId === requestedLeadId; });
@@ -222,13 +232,25 @@
       currentAnalysis = window.SIPCRM.AIProvider.analyzeTranscript(draftTranscript, selectedLeadId, selectedSource, state);
     }
 
-    var tabs = [
-      { id: 'analysis', label: 'Conversation Analysis' },
-      { id: 'map', label: 'Investor Understanding Map' },
-      { id: 'radar', label: 'Campaign Confusion Radar' },
-      { id: 'kb', label: 'Knowledge Base', count: state.knowledgeBase.length },
-      { id: 'history', label: 'Review History', count: state.trustLensHistory.length }
-    ];
+    var tabs = tlLevel === 'campaign'
+      ? [
+          { id: 'radar', label: 'Campaign Confusion Radar' },
+          { id: 'kb', label: 'Knowledge Base', count: state.knowledgeBase.length }
+        ]
+      : (tlLevel === 'assigned'
+        ? [
+            { id: 'analysis', label: 'Conversation Analysis' },
+            { id: 'map', label: 'Investor Understanding Map' },
+            { id: 'kb', label: 'Knowledge Base', count: state.knowledgeBase.length },
+            { id: 'history', label: 'Review History', count: state.trustLensHistory.length }
+          ]
+        : [
+            { id: 'analysis', label: 'Conversation Analysis' },
+            { id: 'map', label: 'Investor Understanding Map' },
+            { id: 'radar', label: 'Campaign Confusion Radar' },
+            { id: 'kb', label: 'Knowledge Base', count: state.knowledgeBase.length },
+            { id: 'history', label: 'Review History', count: state.trustLensHistory.length }
+          ]);
 
     container.innerHTML =
       '<div class="page-header">' +
@@ -258,7 +280,7 @@
     if (activeTab === 'analysis') renderAnalysisScreen(body, state, container);
     else if (activeTab === 'map') renderUnderstandingMapScreen(body, state, container);
     else if (activeTab === 'radar') renderConfusionRadarScreen(body, state);
-    else if (activeTab === 'kb') renderKnowledgeBaseScreen(body, state, container);
+    else if (activeTab === 'kb') renderKnowledgeBaseScreen(body, state, container, canEditKb);
     else if (activeTab === 'history') renderReviewHistoryScreen(body, state, container);
 
     container.querySelectorAll('[data-tl-tab]').forEach(function (btn) {
@@ -687,14 +709,14 @@
   }
 
   /* ---------- D. Knowledge Base Management ---------- */
-  function renderKnowledgeBaseScreen(mount, state, parentContainer) {
+  function renderKnowledgeBaseScreen(mount, state, parentContainer, canEditKb) {
     var S = window.SIPCRM.Store;
     var UI = window.SIPCRM.UI;
 
     mount.innerHTML =
       '<div class="flex items-center justify-between mb-4 flex-wrap gap-3">' +
       '  <p class="text-sm text-secondary">Approved illustrative educational articles referenced by TrustLens suggestions. Product terms require verification against official IDLC documents.</p>' +
-      '  <button type="button" class="btn btn-primary btn-sm" id="kb-add-btn">' + UI.icon('plus', 14) + ' Add Article</button>' +
+      (canEditKb ? '  <button type="button" class="btn btn-primary btn-sm" id="kb-add-btn">' + UI.icon('plus', 14) + ' Add Article</button>' : '<span class="badge badge-neutral">Read-only (Admin can edit)</span>') +
       '</div>' +
       '<div class="dashboard-grid-2">' +
       state.knowledgeBase.map(function (kb) {
@@ -708,19 +730,19 @@
           '  <div class="finding-evidence-quote text-xs"><strong>Approved talking point:</strong> ' + S.escapeHtml(kb.approvedTalkingPoint) + '</div>' +
           '  <div class="flex items-center justify-between gap-2 pt-2" style="border-top:1px solid var(--color-border);">' +
           '    <span class="text-xs text-warning">' + S.escapeHtml(kb.verificationStatus) + '</span>' +
+          (canEditKb ?
           '    <div class="flex items-center gap-1">' +
           '      <button type="button" class="btn btn-ghost btn-sm" data-kb-edit="' + kb.id + '">Edit</button>' +
           '      <button type="button" class="btn btn-ghost btn-sm text-danger" data-kb-del="' + kb.id + '">Delete</button>' +
-          '    </div>' +
+          '    </div>' : '') +
           '  </div>' +
           '</div>' +
           '</div>';
       }).join('') +
       '</div>';
 
-    mount.querySelector('#kb-add-btn').onclick = function () {
-      openKbModal(null, function () { render(parentContainer, 'kb'); });
-    };
+    var kbAdd = mount.querySelector('#kb-add-btn');
+    if (kbAdd) kbAdd.onclick = function () { openKbModal(null, function () { render(parentContainer, 'kb'); }); };
     mount.querySelectorAll('[data-kb-edit]').forEach(function (btn) {
       btn.onclick = function () {
         var kb = state.knowledgeBase.find(function (x) { return x.id === btn.getAttribute('data-kb-edit'); });

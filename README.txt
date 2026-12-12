@@ -109,7 +109,7 @@ MANAGEMENT:
 All leads, stage updates, assignments, activities, follow-up tasks, onboarding
 milestone progress, TrustLens review decisions, recovery tasks, campaigns,
 landing pages, posters, and settings are persisted in browser `localStorage`
-under key `idlc_sip_workspace_state_v2`. If `localStorage` is unavailable or
+under key `idlc_sip_workspace_state_v3`. If `localStorage` is unavailable or
 full, the storage layer falls back gracefully to in-memory state with a user
 warning toast.
 

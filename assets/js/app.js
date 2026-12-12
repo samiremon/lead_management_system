@@ -35,6 +35,16 @@
     var main = document.getElementById('main-content');
     if (!main) return;
 
+    var state = window.SIPCRM.Store.getState();
+    var P = window.SIPCRM.Permissions;
+
+    // Enforce RBAC route guard whenever active role lacks access to current route
+    if (!P.canAccessRoute(state.activeRole, currentRoute)) {
+      currentRoute = 'overview';
+      currentParam = null;
+      currentSubtab = null;
+    }
+
     window.SIPCRM.Nav.renderSidebar(currentRoute);
     window.SIPCRM.Nav.renderBreadcrumbs(currentRoute, currentParam);
     window.SIPCRM.Nav.renderTopbarMeta();
