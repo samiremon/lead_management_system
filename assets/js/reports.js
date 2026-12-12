@@ -243,7 +243,7 @@
     var camps = state.campaigns.filter(function (c) { return Boolean(c.confusionSnapshot); });
     return {
       title: 'TrustLens Confusion Insights',
-      subtitle: 'Aggregated non-PII campaign confusion patterns (illustrative demo statistics)',
+      subtitle: 'Aggregated campaign confusion patterns with customer details hidden (illustrative)',
       visualHtml: '<div class="notice-banner warning text-xs">Aggregated campaign-level statistics only. No personal investor data exposed. Small samples flagged for human marketing review.</div>',
       headers: ['Campaign', 'Analyzed Conversations (n)', 'Top Confusion Topic', 'Observed Share', 'Trend', 'Suggested Action'],
       rows: camps.map(function (c) {

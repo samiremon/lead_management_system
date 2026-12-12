@@ -35,7 +35,7 @@
       '<div class="page-header">' +
       '  <div class="page-header-copy">' +
       '    <h1 class="page-title">Settings</h1>' +
-      '    <p class="page-subtitle">Configure operational rules, SLAs, assignment policies, and demo persistence</p>' +
+      '    <p class="page-subtitle">Configure operational rules, follow-up timelines, assignment policies, and demo data</p>' +
       '  </div>' +
       '</div>' +
 
@@ -254,7 +254,7 @@
     // Demo Data Management
     mount.innerHTML =
       '<div class="card">' +
-      '  <div class="card-header"><div><h2 class="card-title">Demo Data Management &amp; Audit Log</h2><p class="card-subtitle">Storage mode: ' + (S.isStorageAvailable() ? 'localStorage active' : 'In-memory fallback') + '</p></div></div>' +
+      '  <div class="card-header"><div><h2 class="card-title">Demo Data Management &amp; Audit Log</h2><p class="card-subtitle">' + (S.isStorageAvailable() ? 'Your changes are saved automatically in this browser' : 'Temporary session mode') + '</p></div></div>' +
       '  <div class="card-body flex-col gap-4">' +
       '    <div class="notice-banner warning">' + UI.icon('refresh', 16) +
       '      <div><div class="text-sm fw-600">Reset Workspace to Presentation State</div><div class="text-xs mt-1">Restores all 34 realistic leads (including Rahim Ahmed\'s stalled KYC scenario), follow-ups, TrustLens samples, campaigns, and default settings.</div></div>' +
@@ -273,7 +273,7 @@
     mount.querySelector('#set-reset-demo').onclick = function () {
       UI.confirmDialog({
         title: 'Reset all demo data',
-        message: 'All custom edits will be replaced with the fresh 34-lead IDLC SIP presentation dataset. Continue?',
+        message: 'All custom edits will be replaced with the fresh 34-lead IDLC SIP demo data. Continue?',
         confirmLabel: 'Reset Demo Data',
         danger: true,
         onConfirm: function () {

@@ -329,7 +329,7 @@
     mount.innerHTML =
       '<div class="card">' +
       '  <div class="card-header">' +
-      '    <div><h2 class="card-title">SIP Momentum Engine status</h2><p class="card-subtitle">Proactive SLA monitoring and onboarding recovery orchestration</p></div>' +
+      '    <div><h2 class="card-title">SIP Momentum Engine status</h2><p class="card-subtitle">Proactive follow-up monitoring and onboarding recovery actions</p></div>' +
       (atRisk ? '<span class="badge badge-danger">Recovery action recommended</span>' : '<span class="badge badge-success">On track</span>') +
       '  </div>' +
       '  <div class="card-body">' +

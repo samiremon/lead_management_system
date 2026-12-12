@@ -12,7 +12,7 @@
   /* ---------- Extensible AI Provider Abstraction (DEMO AI MODE) ---------- */
   window.SIPCRM.AIProvider = {
     mode: 'DEMO_AI_MODE',
-    providerLabel: 'Demo AI Mode (Simulated Deterministic Analysis — No Live API Key)',
+    providerLabel: 'Demo AI Mode (Simulated Analysis)',
 
     detectLanguage: function (text) {
       if (!text) return 'English';
@@ -167,7 +167,7 @@
           title: 'No clear misconception detected in this transcript excerpt',
           evidence: text.slice(0, 150) || 'Short transcript provided.',
           confidence: 62,
-          explanation: 'Simulated Demo AI did not find explicit misconception markers. Topics not mentioned remain marked "Not discussed" rather than misunderstood.',
+          explanation: 'Demo AI did not find explicit misconception signals in this excerpt. Topics not mentioned remain marked "Not discussed" rather than misunderstood.',
           kbId: 'KB-01',
           suggestedAction: 'Confirm investor clarity on return expectations, market risk, and documentation before application.',
           responses: {
@@ -242,9 +242,8 @@
       '<div class="demo-ai-banner">' +
       '  <div class="flex items-center gap-2">' +
       '    <span class="badge badge-navy">' + UI.icon('shield', 13) + ' DEMO AI MODE</span>' +
-      '    <span class="text-xs text-strong">Simulated deterministic intelligence for offline demo — results are never auto-confirmed and require human salesperson review.</span>' +
+      '    <span class="text-xs text-strong">Simulated AI analysis for demonstration — results are never auto-confirmed and always require salesperson review.</span>' +
       '  </div>' +
-      '  <span class="text-xs text-muted">Architecture ready for backend Gemini + RAG</span>' +
       '</div>' +
 
       '<div class="tabs-bar mb-5">' +

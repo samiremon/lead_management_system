@@ -65,7 +65,7 @@
 
   var DEMO_JOURNEY = [
     { step: 1, title: 'Review the Executive Dashboard', desc: 'Inspect KPIs, conversion funnel, and potential vs. activated monthly SIP contributions.', route: 'overview' },
-    { step: 2, title: 'Switch between Table and Pipeline views', desc: 'Use the segmented toggle on All Leads to see the exact same filtered dataset in Table or Kanban format.', route: 'all-leads' },
+    { step: 2, title: 'Switch between Table and Pipeline views', desc: 'Use the Table View / Pipeline View switch on All Leads to see the exact same leads in either view.', route: 'all-leads' },
     { step: 3, title: 'Open Rahim Ahmed\'s Investor Record', desc: 'Inspect his profile, explainable priority badge, and ৳5,000 monthly SIP intent.', route: 'lead-detail', param: 'LD-1001' },
     { step: 4, title: 'Inspect the 11-Stage Investor Journey', desc: 'Open the Investor Journey tab on Rahim Ahmed to see why his KYC milestone is overdue.', route: 'lead-detail', param: 'LD-1001', subtab: 'journey' },
     { step: 5, title: 'Analyze a conversation in SIP TrustLens', desc: 'Load Rahim Ahmed\'s English sample (or Bengali / Banglish) and run Demo AI analysis.', route: 'trustlens', subtab: 'analysis' },

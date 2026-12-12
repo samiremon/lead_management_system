@@ -199,7 +199,7 @@
       stepContent =
         '<div class="detail-grid-2">' +
         '  <div class="flex-col gap-3">' +
-        '    <div class="notice-banner info">' + UI.icon('info', 16) + '<span class="text-xs"><strong>Simulation Mode:</strong> No real emails are transmitted. Simulating a send records campaign metrics and links attribution inside the demo CRM.</span></div>' +
+        '    <div class="notice-banner info">' + UI.icon('info', 16) + '<span class="text-xs"><strong>Simulation Mode:</strong> No real emails are sent. Simulating a send records illustrative campaign performance inside the workspace.</span></div>' +
         '    <div class="card card-body flex-col gap-2">' +
         '      <div class="flex justify-between text-sm"><span class="text-muted">Campaign Name</span><span class="fw-500 text-strong">' + S.escapeHtml(draft.name || 'Untitled SIP Campaign') + '</span></div>' +
         '      <div class="flex justify-between text-sm"><span class="text-muted">Subject</span><span class="fw-500 text-strong">' + S.escapeHtml(draft.subject) + '</span></div>' +

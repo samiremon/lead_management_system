@@ -85,7 +85,7 @@
           reader.readAsDataURL(file);
         } else {
           addPoster(objectUrl);
-          UI.toast('Large image previewed via session object URL to preserve localStorage space.', 'info');
+          UI.toast('Large image loaded for preview in this session.', 'info');
         }
       };
       img.src = objectUrl;

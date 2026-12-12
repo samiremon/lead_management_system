@@ -59,7 +59,7 @@
       } catch (e) {
         // Quota exceeded or restricted storage — gracefully stay in memory
         if (!silent && window.SIPCRM.UI && window.SIPCRM.UI.toast) {
-          window.SIPCRM.UI.toast('Browser storage limit reached. Changes remain active in this session.', 'warning');
+          window.SIPCRM.UI.toast('Browser storage is full. Your latest changes remain active during this session.', 'warning');
         }
       }
     }

@@ -138,7 +138,7 @@
 
     // Fixed consistent title/subtitle height across both Table and Pipeline views (zero vertical/horizontal jump!)
     var headingTitle = scope === 'mine' ? 'My Leads' : (viewMode === 'pipeline' ? 'Sales Pipeline' : 'All Leads');
-    var headingSub = 'Manage retail SIP investor leads across the same shared dataset in Table or Pipeline view';
+    var headingSub = 'View, filter, and update retail SIP investor leads in Table or Pipeline view';
 
     var html =
       '<div class="page-header">' +
